@@ -301,6 +301,7 @@ img{pointer-events:none}
   display:flex;align-items:flex-end;justify-content:center;
 }
 .th-ava img{height:118%;width:auto;object-fit:contain;transform:translateY(8%)}
+.th-ava img.mirror{transform:translateY(8%) scaleX(-1)}
 .th-name{
   font-family:var(--font-title);font-size:clamp(15px,min(1.9vw,2.9dvh),30px);color:var(--accent-d);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
@@ -734,10 +735,14 @@ const TAU = Math.PI * 2;
 const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const DEFAULT_NAMES = ['새싹팀', '햇살팀'];
+/* artDir: 원본 그림이 바라보는 쪽 (+1 오른쪽 / -1 왼쪽).
+   프리티 걸 원본은 오른쪽, 스마일 보이 원본은 왼쪽을 보고 있음 */
 const CHARS = {
-  girl: { src: 'assets/char-girl.webp', name: '프리티 걸', emoji: '👧' },
-  boy:  { src: 'assets/char-boy.webp',  name: '스마일 보이', emoji: '👦' },
+  girl: { src: 'assets/char-girl.webp', name: '프리티 걸', emoji: '👧', artDir: 1 },
+  boy:  { src: 'assets/char-boy.webp',  name: '스마일 보이', emoji: '👦', artDir: -1 },
 };
+/* 게임에서 T.face(바라볼 방향)에 맞게 원본 그림을 좌우 반전할 배율 */
+function charFacingScale(T) { return T.face * (CHARS[T.char].artDir || 1); }
 const VEGGIES = [
   { e: '🥦', name: '브로콜리' },
   { e: '🥬', name: '시금치' },
@@ -1019,6 +1024,8 @@ function fmtTime(sec) {
 function updateFaceUI(T) {
   T.el.face.textContent = T.face > 0 ? '👉' : '👈';
   T.el.face.setAttribute('aria-label', T.face > 0 ? '오른쪽을 보는 중' : '왼쪽을 보는 중');
+  // 머리 위 작은 아바타도 지금 바라보는 쪽을 따라 좌우 반전
+  if (T.el.ava) T.el.ava.classList.toggle('mirror', charFacingScale(T) < 0);
 }
 function updatePowerUI(T) {
   const on = T.power > 0;
@@ -1626,15 +1633,16 @@ function drawChar(ctx, T) {
   ctx.beginPath(); ctx.ellipse(px, py + 2, 34 * sc, 9 * sc, 0, 0, TAU); ctx.fill();
   ctx.restore();
 
-  // 캐릭터
+  // 캐릭터 (원본 그림 방향 보정: face=+1이면 오른쪽, face=-1이면 왼쪽을 보게)
   const ratio = img.naturalWidth / img.naturalHeight;
+  const dir = charFacingScale(T);
   if (falling) {
     // 몸통 가운데를 축으로 빙글 도는 추락 모션
     const ch = CHAR_H * sc, cw = ch * ratio;
     ctx.save();
     ctx.translate(px, py - ch / 2);
     ctx.rotate(rot);
-    ctx.scale(T.face, 1);
+    ctx.scale(dir, 1);
     ctx.drawImage(img, -cw / 2, -ch / 2, cw, ch);
     ctx.restore();
   } else {
@@ -1643,7 +1651,7 @@ function drawChar(ctx, T) {
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate(rot);
-    ctx.scale(T.face * squashX, 1);
+    ctx.scale(dir * squashX, 1);
     ctx.drawImage(img, -w / 2, -h, w, h);
     ctx.restore();
   }
@@ -1981,9 +1989,18 @@ function syncSettingsUI() {
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  // 히어로: 왼쪽 자리(hc0)는 오른쪽을, 오른쪽 자리(hc1)는 왼쪽을 서로 마주 보게
   const h0 = $('#heroChar0'), h1 = $('#heroChar1');
-  if (h0) h0.src = CHARS[settings.chars[0]].src;
-  if (h1) h1.src = CHARS[settings.chars[1]].src;
+  if (h0) {
+    const c = CHARS[settings.chars[0]];
+    h0.src = c.src;
+    h0.style.transform = c.artDir === 1 ? '' : 'scaleX(-1)';
+  }
+  if (h1) {
+    const c = CHARS[settings.chars[1]];
+    h1.src = c.src;
+    h1.style.transform = c.artDir === -1 ? '' : 'scaleX(-1)';
+  }
   document.body.classList.toggle('low-mode', !!settings.low);
   const lb = $('#lowBtn');
   if (lb) {
