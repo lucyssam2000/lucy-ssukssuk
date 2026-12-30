@@ -312,16 +312,28 @@ img{pointer-events:none}
   color:var(--accent-d);line-height:1.25;box-shadow:0 2px 5px rgba(100,70,30,.15);
 }
 .th-stats{display:flex;align-items:center;gap:clamp(4px,.7vw,10px);flex:0 0 auto}
-.th-health{
-  display:flex;align-items:baseline;gap:.14em;
-  background:#fff8e6;border:2.5px solid #f3c86a;border-radius:999px;
+.th-level{
+  display:flex;align-items:center;gap:.16em;
+  background:linear-gradient(180deg,#fff6d6,#ffe9a8);border:2.5px solid #f0bf4a;border-radius:999px;
   padding:clamp(1px,.3dvh,4px) clamp(7px,.9vw,14px);
   box-shadow:0 3px 8px rgba(180,120,30,.18);
 }
-.th-health .hh-ico{font-size:clamp(13px,min(1.5vw,2.3dvh),23px);align-self:center}
-.th-health .hh-num{font-family:var(--font-title);font-weight:400;font-size:clamp(20px,min(2.7vw,4.1dvh),42px);color:#c9541f;line-height:1.05}
-.th-health small{font-family:var(--font-title);font-size:clamp(11px,min(1.2vw,1.9dvh),19px);color:#a06a3e}
-.th-health.bump{animation:bump .28s ease}
+.th-level .hl-ico{font-size:clamp(13px,min(1.5vw,2.3dvh),23px);align-self:center}
+.th-level .hl-num{font-family:var(--font-title);font-weight:400;font-size:clamp(18px,min(2.4vw,3.7dvh),38px);color:#9a560e;line-height:1.05;white-space:nowrap}
+.th-level.bump{animation:bump .3s ease}
+.th-level.flash{animation:lvlFlash .65s ease}
+@keyframes lvlFlash{0%{box-shadow:0 0 0 0 rgba(255,205,70,.95),0 3px 8px rgba(180,120,30,.18)}100%{box-shadow:0 0 0 16px rgba(255,205,70,0),0 3px 8px rgba(180,120,30,.18)}}
+.th-energy{
+  position:relative;overflow:hidden;display:flex;align-items:center;gap:.16em;
+  background:#effaf0;border:2.5px solid #8fd08c;border-radius:999px;
+  padding:clamp(1px,.3dvh,4px) clamp(7px,.9vw,14px) clamp(3px,.55dvh,6px);
+  box-shadow:0 3px 8px rgba(60,140,70,.18);
+}
+.th-energy .he-ico{font-size:clamp(13px,min(1.5vw,2.3dvh),23px);align-self:center}
+.th-energy .he-num{font-family:var(--font-title);font-weight:400;font-size:clamp(19px,min(2.5vw,3.9dvh),40px);color:#1f7a3a;line-height:1.05}
+.th-energy small{font-family:var(--font-title);font-size:clamp(10px,min(1.05vw,1.65dvh),17px);color:#4d8a5a}
+.th-energy .he-bar{position:absolute;left:0;bottom:0;height:clamp(3px,.5dvh,5px);width:0%;border-radius:0 99px 99px 0;background:linear-gradient(90deg,#8fd96d,#3f9a4b);transition:width .25s ease}
+.th-energy.bump{animation:bump .28s ease}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
 .th-veg{
   display:flex;align-items:center;gap:.15em;
@@ -351,6 +363,7 @@ img{pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 .toast.power{background:linear-gradient(180deg,#ffd45e,#f0972a);color:#5a2d08;border-color:#fff8e0;animation:toastPop .35s ease}
 .toast.bad{background:linear-gradient(180deg,#ff8b78,#d64545);border-color:#fff1ee}
+.toast.levelup{background:linear-gradient(180deg,#ffe57a,#f7a531);color:#6a2d00;border-color:#fffbe8;animation:toastPop .35s ease}
 @keyframes toastPop{0%{transform:translate(-50%,0) scale(.7)}55%{transform:translate(-50%,0) scale(1.1)}100%{transform:translate(-50%,0) scale(1)}}
 .power-chip{
   position:absolute;right:clamp(5px,.8vw,10px);bottom:clamp(4px,.7dvh,9px);
@@ -453,8 +466,15 @@ img{pointer-events:none}
 .rcard .crown{position:absolute;top:clamp(2px,.6dvh,8px);left:clamp(4px,.8vw,12px);font-size:clamp(20px,min(2.6vw,3.8dvh),40px);transform:rotate(-14deg)}
 .rcard .rchar{height:clamp(74px,18dvh,190px);width:auto;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(70,35,15,.22))}
 .rcard .rname{font-family:var(--font-title);font-size:clamp(15px,min(1.9vw,2.9dvh),29px);color:#6c4d2c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.rcard .rhealth{font-family:var(--font-title);font-weight:400;font-size:clamp(30px,min(4.4vw,6.4dvh),62px);color:#c9541f;line-height:1}
-.rcard .rhealth small{font-size:.42em;color:#a06a3e;margin-left:.12em}
+.rcard .rlevel{display:flex;align-items:baseline;gap:.12em;font-family:var(--font-title);font-weight:400;font-size:clamp(30px,min(4.4vw,6.4dvh),62px);color:#b0640f;line-height:1}
+.rcard .rlevel .rl-ico{font-size:.72em}
+.rcard .rlevel small{font-size:.34em;color:#a06a3e;margin-left:.15em}
+.rcard .renergy{display:flex;align-items:center;justify-content:center;gap:.28em;flex-wrap:wrap;font-family:var(--font-title);font-size:clamp(14px,min(1.7vw,2.6dvh),26px);color:#1f7a3a;line-height:1.15}
+.rcard .renergy b{font-weight:400;font-size:1.15em}
+.rcard .renergy small{font-size:.72em;color:#5c9a6b}
+.rcard .renergy .rsteps{color:#8a5a2c}
+.rcard .renergy .rbar{display:inline-block;width:clamp(44px,6vw,90px);height:clamp(5px,.9dvh,9px);border-radius:99px;background:rgba(60,140,70,.18);overflow:hidden}
+.rcard .renergy .rbar i{display:block;height:100%;background:linear-gradient(90deg,#8fd96d,#3f9a4b);border-radius:99px}
 .rcard .rstats{display:flex;flex-direction:column;gap:clamp(1px,.25dvh,3px);font-size:clamp(11px,min(1.18vw,1.85dvh),18px);color:#7a6651}
 .rcard .rstats b{font-weight:700;color:#553a22}
 .result-actions{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.4vw,18px);flex-wrap:wrap}
@@ -472,9 +492,11 @@ body.low-mode .team{padding-top:clamp(2px,.4dvh,5px);gap:clamp(2px,.35dvh,5px)}
 body.low-mode .th-ava{width:clamp(24px,min(4dvh,3.2vw),44px)}
 body.low-mode .th-name{font-size:clamp(13px,min(1.6vw,2.4dvh),24px)}
 body.low-mode .th-face{font-size:clamp(12px,min(1.45vw,2.2dvh),22px)}
-body.low-mode .th-health{padding:0 clamp(5px,.7vw,10px)}
-body.low-mode .th-health .hh-num{font-size:clamp(17px,min(2.2vw,3.4dvh),34px)}
-body.low-mode .th-health small{font-size:clamp(9.5px,min(1vw,1.55dvh),15px)}
+body.low-mode .th-level{padding:0 clamp(5px,.7vw,10px)}
+body.low-mode .th-level .hl-num{font-size:clamp(16px,min(2.1vw,3.2dvh),32px)}
+body.low-mode .th-energy{padding:0 clamp(5px,.7vw,10px) 3px}
+body.low-mode .th-energy .he-num{font-size:clamp(17px,min(2.2vw,3.4dvh),34px)}
+body.low-mode .th-energy small{font-size:clamp(9.5px,min(1vw,1.55dvh),15px)}
 body.low-mode .th-veg{font-size:clamp(12px,min(1.4vw,2.1dvh),22px);padding:0 clamp(5px,.7vw,10px)}
 body.low-mode .ctrl{min-height:clamp(78px,15.5dvh,170px);border-radius:clamp(16px,2.6dvh,28px)}
 body.low-mode .ctrl .c-ico{font-size:clamp(26px,min(3.3vw,5.2dvh),52px)}
@@ -517,10 +539,15 @@ body.low-mode .ctrl .c-label{font-size:clamp(17px,min(2.2vw,3.5dvh),36px)}
   .th-ava{width:clamp(26px,3.5dvh,40px)}
   .th-name{font-size:clamp(14px,2.05dvh,20px)}
   .th-face{font-size:clamp(13px,1.95dvh,19px);padding:0 6px}
-  .th-health{padding:0 8px;border-width:2px}
-  .th-health .hh-ico{font-size:clamp(12px,1.7dvh,16px)}
-  .th-health .hh-num{font-size:clamp(19px,2.8dvh,27px)}
-  .th-health small{font-size:clamp(10px,1.4dvh,13px)}
+  .th-stats{gap:clamp(3px,.55vw,6px)}
+  .th-level{padding:0 7px;border-width:2px}
+  .th-level .hl-ico{font-size:clamp(12px,1.7dvh,16px)}
+  .th-level .hl-num{font-size:clamp(15px,2.25dvh,22px)}
+  .th-energy{padding:0 7px 3px;border-width:2px}
+  .th-energy .he-ico{font-size:clamp(12px,1.7dvh,16px)}
+  .th-energy .he-num{font-size:clamp(17px,2.5dvh,24px)}
+  .th-energy small.he-lbl{display:none}
+  .th-energy .he-bar{height:3px}
   .th-veg{font-size:clamp(13px,1.9dvh,18px);padding:0 7px;border-width:2px}
   .toast{font-size:clamp(12px,1.8dvh,17px);padding:3px 10px}
   .power-chip{font-size:clamp(10px,1.45dvh,13px);padding:1px 6px}
@@ -533,12 +560,16 @@ body.low-mode .ctrl .c-label{font-size:clamp(17px,min(2.2vw,3.5dvh),36px)}
   body.low-mode .ctrl .c-label{font-size:clamp(15px,2.6dvh,23px)}
   body.low-mode .th-ava{width:clamp(22px,2.9dvh,34px)}
   body.low-mode .th-name{font-size:clamp(12px,1.75dvh,17px)}
-  body.low-mode .th-health .hh-num{font-size:clamp(16px,2.4dvh,22px)}
+  body.low-mode .th-level .hl-num{font-size:clamp(14px,2.05dvh,20px)}
+  body.low-mode .th-energy .he-num{font-size:clamp(15px,2.2dvh,21px)}
 
   .result-wrap{width:min(96vw,560px);gap:clamp(4px,1dvh,12px)}
   #winnerTitle{font-size:clamp(22px,3.4dvh,34px)}
   .rcard .rchar{height:clamp(56px,13dvh,120px)}
-  .rcard .rhealth{font-size:clamp(26px,4.4dvh,44px)}
+  .rcard .rlevel{font-size:clamp(26px,4.4dvh,44px)}
+  .rcard .rlevel small{display:none}
+  .rcard .renergy{font-size:clamp(10.5px,1.6dvh,14px);gap:.15em .4em}
+  .rcard .renergy .rbar{display:none}
   .rcard .rname{font-size:clamp(13px,2.1dvh,20px)}
   .rcard .rstats{font-size:clamp(10px,1.5dvh,14px)}
   .result-actions .btn,.result-actions .start-btn{font-size:clamp(15px,2.4dvh,22px);padding:clamp(7px,1.2dvh,12px) clamp(16px,5vw,30px)}
@@ -561,9 +592,9 @@ body.low-mode .ctrl .c-label{font-size:clamp(17px,min(2.2vw,3.5dvh),36px)}
   <button id="sndStart" class="sound-pill sound-toggle" type="button" aria-pressed="true"><span class="snd-ico">🔊</span> 소리</button>
   <div class="start-stage">
     <div class="title-wrap">
-      <span class="series-chip">🏫 교실 대결 게임 · 건강 수명 쑥쑥</span>
+      <span class="series-chip">🏫 교실 대결 게임 · 쑥쑥 레벨업</span>
       <h1 class="title"><span class="t-big">🌱 무한 쑥쑥 계단</span></h1>
-      <p class="subtitle">봄바람 맞으며 씩씩하게 걸어 건강 수명 쑥쑥!</p>
+      <p class="subtitle">봄바람 맞으며 씩씩하게 걸어 건강 에너지 쑥쑥!</p>
     </div>
     <div class="start-grid">
       <figure class="hero-card">
@@ -655,7 +686,8 @@ body.low-mode .ctrl .c-label{font-size:clamp(17px,min(2.2vw,3.5dvh),36px)}
           <span class="th-face" title="지금 향한 방향">👉</span>
         </div>
         <div class="th-stats">
-          <div class="th-health" title="건강 수명"><span class="hh-ico">❤️</span><b class="hh-num">80</b><small>세</small></div>
+          <div class="th-level" title="쑥쑥 레벨"><span class="hl-ico">⭐</span><b class="hl-num">Lv.1</b></div>
+          <div class="th-energy" title="건강 에너지 (10 모으면 레벨업!)"><span class="he-ico">💚</span><b class="he-num">0</b><small class="he-lbl">에너지</small><i class="he-bar"></i></div>
           <div class="th-veg" title="먹은 슈퍼푸드"><span>🥦</span><b class="hv-num">0</b></div>
         </div>
       </div>
@@ -677,7 +709,8 @@ body.low-mode .ctrl .c-label{font-size:clamp(17px,min(2.2vw,3.5dvh),36px)}
           <span class="th-face" title="지금 향한 방향">👉</span>
         </div>
         <div class="th-stats">
-          <div class="th-health" title="건강 수명"><span class="hh-ico">❤️</span><b class="hh-num">80</b><small>세</small></div>
+          <div class="th-level" title="쑥쑥 레벨"><span class="hl-ico">⭐</span><b class="hl-num">Lv.1</b></div>
+          <div class="th-energy" title="건강 에너지 (10 모으면 레벨업!)"><span class="he-ico">💚</span><b class="he-num">0</b><small class="he-lbl">에너지</small><i class="he-bar"></i></div>
           <div class="th-veg" title="먹은 슈퍼푸드"><span>🥦</span><b class="hv-num">0</b></div>
         </div>
       </div>
@@ -695,7 +728,7 @@ body.low-mode .ctrl .c-label{font-size:clamp(17px,min(2.2vw,3.5dvh),36px)}
   <div id="pauseOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="일시정지">
     <div class="pause-card">
       <h2>잠깐 쉬는 중…</h2>
-      <p>계단이 살짝 멈춰 있어요</p>
+      <p>계단이 잠깐 멈춰 있어요</p>
       <div class="pause-actions">
         <button id="resumeBtn" class="btn" type="button">▶ 계속하기</button>
         <button id="quitBtn" class="btn ghost" type="button">🏠 그만하기</button>
@@ -743,11 +776,14 @@ const CHARS = {
 };
 /* 게임에서 T.face(바라볼 방향)에 맞게 원본 그림을 좌우 반전할 배율 */
 function charFacingScale(T) { return T.face * (CHARS[T.char].artDir || 1); }
-const VEGGIES = [
-  { e: '🥦', name: '브로콜리' },
-  { e: '🥬', name: '시금치' },
-  { e: '🍅', name: '토마토' },
-  { e: '🥝', name: '키위' },
+const SUPERFOODS = [
+  { e: '🥦', name: '브로콜리', toast: '🥦 브로콜리 파워! 2배 쑥쑥!', short: '🥦 브로콜리 파워!' },
+  { e: '🥬', name: '시금치', toast: '🥬 시금치 파워! 2배 쑥쑥!', short: '🥬 시금치 파워!' },
+  { e: '🍅', name: '토마토', toast: '🍅 토마토 파워! 2배 쑥쑥!', short: '🍅 토마토 파워!' },
+  { e: '🥝', name: '키위', toast: '🥝 키위 파워! 2배 쑥쑥!', short: '🥝 키위 파워!' },
+  { e: '🫐', name: '블루베리 요거트', toast: '🫐 블루베리 요거트! 2배 쑥쑥!', short: '🫐 블루베리 요거트!', art: 'yogurt' },
+  { e: '🥣', name: '브로콜리 수프', toast: '🥣 브로콜리 수프! 2배 쑥쑥!', short: '🥣 브로콜리 수프!', art: 'soup' },
+  { e: '🧀', name: '토마토 카프레제', toast: '🧀 토마토 카프레제! 2배 쑥쑥!', short: '🧀 카프레제!', art: 'caprese' },
 ];
 /* 난이도: 하=꺾임 적고 완만(run 길다), 상=꺾임 잦음 */
 const DIFF = {
@@ -755,13 +791,16 @@ const DIFF = {
   medium: { name: '중 · 보통',     run: [3, 4], veg: 0.38, elev: 0.42, maxRun: 4 },
   hard:   { name: '상 · 어려워요', run: [2, 3], veg: 0.32, elev: 0.50, maxRun: 3 },
 };
-const START_HEALTH = 80;
+const START_LEVEL = 1;       // ⭐ 쑥쑥 레벨 출발
+const START_ENERGY = 0;      // 💚 건강 에너지 출발
+const ENERGY_PER_LEVEL = 10; // 에너지 10 모을 때마다 Lv.1 → Lv.2 → Lv.3 ...
 const POWER_SECS = 4;
 const FALL_STEPS = 3;        // 추락 벌칙: 최대 3칸 아래로 뚝
 const FALL_SECS = 0.45;      // 떨어져 착지하는 모션 시간
 const FALL_AIR_END = 0.74;   // FALL_SECS 중 공중 포물선 구간 비율(이후 착지 스쿼시)
 const DIZZY_SECS = 0.55;     // 착지 뒤 💫 핑그르르 별이 남는 시간
-const ELEV_PENALTY = 2;      // 살
+const ELEV_PENALTY = 3;      // 에너지
+const LEVEL_FLASH_SECS = 0.7; // 레벨업 반짝임 지속 시간
 const HOP_DUR = 0.26;
 const ELEV_RIDE_DUR = 1.05;
 
@@ -867,6 +906,13 @@ const sfx = {
     if (!ac()) return;
     [659, 784, 988, 1175, 1568].forEach((f, i) => note(f, i * 0.055, 0.22, { type: 'triangle', gain: 0.13 }));
     note(1976, 0.3, 0.3, { type: 'sine', gain: 0.06 });
+  },
+  levelup() {
+    if (!ac()) return;
+    // 경쾌한 레벨업 팡파레: 도-미-솔-도' 올라가는 아르페지오 + 반짝이
+    [659, 880, 1047, 1319, 1568].forEach((f, i) => note(f, i * 0.06, 0.24, { type: 'triangle', gain: 0.14 }));
+    note(2093, 0.36, 0.32, { type: 'sine', gain: 0.07 });
+    note(1319, 0.36, 0.4, { type: 'triangle', gain: 0.06 });
   },
   fall() {
     if (!ac()) return;
@@ -977,7 +1023,7 @@ function ensureNodes(T, upTo) {
 
     // 슈퍼푸드: 2번째 칸은 반드시 🥦, 이후 자주 등장
     if (i === 2) { n.kind = 'veggie'; n.veg = 0; }
-    else if (i > 2 && srand(g) < d.veg) { n.kind = 'veggie'; n.veg = Math.floor(srand(g) * VEGGIES.length); }
+    else if (i > 2 && srand(g) < d.veg) { n.kind = 'veggie'; n.veg = Math.floor(srand(g) * SUPERFOODS.length); }
 
     // 엘리베이터 유혹: 꺾이는 지점에서 "곧장 가던 방향"에 세워 둔 함정 발판
     if (bend && i >= 5 && (i - g.lastElev >= 5) && (!g.elevatorShown || srand(g) < d.elev)) {
@@ -997,15 +1043,17 @@ function buildTeams() {
     const root = $('#team' + i);
     const T = {
       i, name: settings.names[i], char: settings.chars[i],
-      face: 1, cur: 0, health: START_HEALTH, steps: 0, superfoods: 0, elevators: 0,
-      power: 0, stun: 0, turnLock: 0, turnAnim: 0, hopT: 0, riding: null, fall: null, dizzy: 0,
+      face: 1, cur: 0, level: START_LEVEL, energy: START_ENERGY, steps: 0, superfoods: 0, elevators: 0,
+      power: 0, stun: 0, turnLock: 0, turnAnim: 0, hopT: 0, riding: null, fall: null, dizzy: 0, levelFlash: 0,
       fx: [], sparks: [], toastTimer: 0,
       vx: 0, vy: 0, camX: 0, camY: 0, cw: 0, ch: 0, s: 1, dpr: 1, ctx: null, gen: null,
       el: {
         root,
         canvas: $('.game-canvas', root), stage: $('.stage', root), toast: $('.toast', root),
         name: $('.th-name', root), face: $('.th-face', root), ava: $('.th-ava img', root),
-        health: $('.hh-num', root), healthWrap: $('.th-health', root), veg: $('.hv-num', root),
+        level: $('.hl-num', root), levelWrap: $('.th-level', root),
+        energy: $('.he-num', root), energyWrap: $('.th-energy', root), energyBar: $('.he-bar', root),
+        veg: $('.hv-num', root),
         powerChip: $('.power-chip', root), pwFill: $('.pw-bar i', root), pwNum: $('.pw-num', root),
       },
     };
@@ -1036,12 +1084,19 @@ function updatePowerUI(T) {
     T.el.pwNum.textContent = T.power.toFixed(1);
   }
 }
-function updateTeamUI(T, bump = true) {
-  T.el.health.textContent = T.health;
+function updateTeamUI(T, bump = true, levelUp = false) {
+  T.el.level.textContent = 'Lv.' + T.level;
+  T.el.energy.textContent = T.energy;
+  T.el.energyBar.style.width = clamp(T.energy / ENERGY_PER_LEVEL * 100, 0, 100).toFixed(0) + '%';
   if (bump) {
-    T.el.healthWrap.classList.remove('bump');
-    void T.el.healthWrap.offsetWidth;
-    T.el.healthWrap.classList.add('bump');
+    T.el.energyWrap.classList.remove('bump');
+    void T.el.energyWrap.offsetWidth;
+    T.el.energyWrap.classList.add('bump');
+  }
+  if (levelUp) {
+    T.el.levelWrap.classList.remove('bump', 'flash');
+    void T.el.levelWrap.offsetWidth;
+    T.el.levelWrap.classList.add('bump', 'flash');
   }
   T.el.veg.textContent = T.superfoods;
   updatePowerUI(T);
@@ -1134,22 +1189,39 @@ function walkTo(T, idx) {
   const n = T.gen.nodes[idx];
   const powered = T.power > 0;
   const gain = powered ? 2 : 1;
-  T.health += gain;
-  addFloat(T, n.x, n.y - CHAR_H - 6, `+${gain}살`, powered ? '#d98200' : '#2f8f46', 0.75, powered ? 32 : 26);
+  // 💚 건강 에너지 +1 (2배 쑥쑥 중엔 +2) → 10 모으면 ⭐ 레벨업!
+  T.energy += gain;
+  let leveled = false;
+  while (T.energy >= ENERGY_PER_LEVEL) {
+    T.energy -= ENERGY_PER_LEVEL;
+    T.level++;
+    leveled = true;
+  }
+  addFloat(T, n.x, n.y - CHAR_H - 6, `+${gain} 에너지`, powered ? '#d98200' : '#2f8f46', 0.75, powered ? 32 : 26);
+  let veg = null;
   if (n.kind === 'veggie' && !n.eaten) {
     n.eaten = true;
-    const veg = VEGGIES[n.veg];
+    veg = SUPERFOODS[n.veg];
     T.superfoods++;
     T.power = POWER_SECS;
     sfx.power();
-    showToast(T, `${veg.e} ${veg.name} 파워! 2배 쑥쑥!`, 'power');
+    if (!leveled) showToast(T, veg.toast, 'power');
     addFloat(T, n.x, n.y - CHAR_H - 46, '2배 쑥쑥!', '#d98200', 1.05, 27);
     spawnSparks(T, n.x, n.y - 46, 18);
   } else {
     sfx.foot(T.steps, powered);
     spawnSparks(T, n.x, n.y - 4, powered ? 8 : 4, ['#fff3d0', '#e9d6b6', '#ffe9a8']);
   }
-  updateTeamUI(T);
+  if (leveled) {
+    // 🎉 레벨업: 짧은 금빛 반짝임 + 축하 토스트 + 경쾌한 효과음
+    // (같은 칸에서 슈퍼푸드를 먹었으면 요리 이름과 레벨업을 한 줄로 귀엽게 합쳐요)
+    T.levelFlash = LEVEL_FLASH_SECS;
+    sfx.levelup();
+    spawnSparks(T, n.x, n.y - CHAR_H * 0.55, 26, ['#ffe066', '#ffd43b', '#fff3b0', '#ffb3d1', '#a9e36d']);
+    addFloat(T, n.x, n.y - CHAR_H - (veg ? 80 : 48), `⭐ Lv.${T.level} 쑥쑥!`, '#c77700', 1.2, 30);
+    showToast(T, veg ? `🎉 Lv.${T.level} 쑥쑥! ${veg.short} 2배!` : `🎉 Lv.${T.level} 쑥쑥!`, 'levelup');
+  }
+  updateTeamUI(T, true, leveled);
   ensureNodes(T, T.cur + 12);
 }
 /* 추락 벌칙: 방향을 잘못 눌러 발을 헛디디면 최대 3칸 아래 계단으로 뚝 떨어진다 */
@@ -1166,7 +1238,10 @@ function fallPenalty(T) {
   T.cur = newCur;
   T.stun = FALL_SECS;
   T.dizzy = FALL_SECS + DIZZY_SECS;
-  if (dropped > 0) T.health = Math.max(START_HEALTH, T.health - dropped);   // 80세 밑으로는 내려가지 않음
+  // 떨어진 칸수만큼 건강 에너지도 감소(최소 0), 레벨은 그대로 유지
+  const energyBefore = T.energy;
+  if (dropped > 0) T.energy = Math.max(0, T.energy - dropped);
+  const lostEnergy = energyBefore - T.energy;
   T.fall = {
     t: 0, dur: FALL_SECS, drop: dropped,
     from, to: { x: landN.x, y: landN.y - 4 },
@@ -1181,8 +1256,11 @@ function fallPenalty(T) {
   spawnDust(T, from.x, from.y - 4, 10);
   spawnStars(T, from.x, from.y - CHAR_H * 0.7, 5);
   addFloat(T, from.x, from.y - CHAR_H - 8, dropped > 0 ? `-${dropped}칸!` : '으악!', '#d14343', 1.0, 31);
-  if (dropped > 0) addFloat(T, landN.x, landN.y - CHAR_H - 28, `-${dropped}살`, '#d14343', 1.05, 27);
-  showToast(T, dropped > 0 ? `😵 으악! 추락! (-${dropped}칸)` : '😵 으악! 추락! (맨 아래 계단)', 'bad');
+  if (dropped > 0 && lostEnergy > 0) addFloat(T, landN.x, landN.y - CHAR_H - 28, `-${lostEnergy} 에너지`, '#d14343', 1.05, 27);
+  const fallMsg = dropped > 0
+    ? (lostEnergy > 0 ? `😵 으악! 추락! (-${dropped}칸 · 에너지 -${lostEnergy})` : `😵 으악! 추락! (-${dropped}칸)`)
+    : '😵 으악! 추락! (맨 아래 계단)';
+  showToast(T, fallMsg, 'bad');
   sfx.fall();
   const btn = T.el.root.querySelector('.ctrl.climb');
   if (btn) { btn.classList.remove('shakeX'); void btn.offsetWidth; btn.classList.add('shakeX'); }
@@ -1195,7 +1273,10 @@ function rideElevator(T, curN) {
   const landN = T.gen.nodes[landIdx];
   if (landN.kind === 'veggie') landN.eaten = true; // 엘리베이터는 슈퍼푸드도 건너뜀
   T.elevators++;
-  T.health = Math.max(1, T.health - ELEV_PENALTY);
+  // 엘리베이터 유혹: 건강 에너지 -3 (최소 0)
+  const elevBefore = T.energy;
+  T.energy = Math.max(0, T.energy - ELEV_PENALTY);
+  const elevLost = elevBefore - T.energy;
   T.riding = {
     t: 0, dur: ELEV_RIDE_DUR,
     from: { x: T.vx, y: T.vy },
@@ -1203,8 +1284,8 @@ function rideElevator(T, curN) {
     to: { x: landN.x, y: landN.y - 4 },
   };
   T.cur = landIdx;
-  showToast(T, `😵 걸어야 건강해져요! (-${ELEV_PENALTY}살)`, 'bad');
-  addFloat(T, curN.elev.x, curN.elev.y - 120, `-${ELEV_PENALTY}살`, '#d14343', 1.1, 32);
+  showToast(T, elevLost > 0 ? `😵 걸어야 건강해져요! (에너지 -${elevLost})` : '😵 걸어야 건강해져요!', 'bad');
+  if (elevLost > 0) addFloat(T, curN.elev.x, curN.elev.y - 120, `-${elevLost} 에너지`, '#d14343', 1.1, 32);
   sfx.elevator();
   updateTeamUI(T);
   ensureNodes(T, T.cur + 12);
@@ -1268,6 +1349,7 @@ function updateTeam(T, dt) {
   if (T.turnLock > 0) T.turnLock = Math.max(0, T.turnLock - dt);
   if (T.turnAnim > 0) T.turnAnim = Math.max(0, T.turnAnim - dt);
   if (T.hopT > 0) T.hopT = Math.max(0, T.hopT - dt);
+  if (T.levelFlash > 0) T.levelFlash = Math.max(0, T.levelFlash - dt);
 
   if (T.fall) {
     T.fall.t += dt;
@@ -1388,7 +1470,7 @@ function drawBG(T) {
     const cr = cw / ch;
     let dw, dh;
     if (cr > ir) { dw = cw * 1.08; dh = dw / ir; } else { dh = ch * 1.08; dw = dh * ir; }
-    // 아주 살짝 위로 오를수록 배경이 천천히 흘러내리는 패럴랙스
+    // 아주 약간 위로 오를수록 배경이 천천히 흘러내리는 패럴랙스
     const drift = ((((-T.camY * 0.06 * T.s) % 70) + 70) % 70) - 35;
     ctx.drawImage(bgImg, (cw - dw) / 2, (ch - dh) / 2 + drift, dw, dh);
   } else {
@@ -1441,6 +1523,134 @@ function drawArrow(ctx, cx, cy, dir, r, alpha, pulse) {
   ctx.lineTo(s * 0.12, s * 0.3);
   ctx.lineTo(-s, s * 0.3);
   ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* 맛있는 슈퍼푸드 요리(🫐 블루베리 요거트 · 🥣 브로콜리 수프 · 🧀 토마토 카프레제) —
+   크림색 접시 배지 위에 그리는 깔끔한 벡터 그림 */
+function drawDish(ctx, art, x, y, r = 24) {
+  ctx.save();
+  ctx.translate(x, y);
+  const k = r / 24;
+  ctx.scale(k, k);
+  // 접시 그림자 + 크림색 접시 배지
+  ctx.fillStyle = 'rgba(70,35,20,.16)';
+  ctx.beginPath(); ctx.ellipse(0, 20, 22, 5.5, 0, 0, TAU); ctx.fill();
+  const pg = ctx.createLinearGradient(0, -24, 0, 24);
+  pg.addColorStop(0, '#fffef8'); pg.addColorStop(1, '#fff1d8');
+  ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, 0, 24, 0, TAU); ctx.fill();
+  ctx.lineWidth = 2.4; ctx.strokeStyle = '#f0cf93'; ctx.stroke();
+  ctx.save();
+  ctx.beginPath(); ctx.arc(0, 0, 21.5, 0, TAU); ctx.clip();
+
+  if (art === 'yogurt') {
+    // 🫐 블루베리 요거트: 하얀 요거트 컵 + 보라빛 스월 + 블루베리 알알이
+    const cg = ctx.createLinearGradient(0, -12, 0, 16);
+    cg.addColorStop(0, '#ffffff'); cg.addColorStop(1, '#e3dcf7');
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.moveTo(-13, -9); ctx.lineTo(13, -9); ctx.lineTo(9.5, 15); ctx.quadraticCurveTo(0, 18.5, -9.5, 15); ctx.closePath(); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#b7a9dd'; ctx.stroke();
+    // 컵 위 요거트 표면
+    ctx.fillStyle = '#f1e8ff';
+    ctx.beginPath(); ctx.ellipse(0, -9, 13, 4.4, 0, 0, TAU); ctx.fill();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = '#b7a9dd'; ctx.stroke();
+    // 보라빛 요거트 스월
+    ctx.fillStyle = '#d9c8fa';
+    ctx.beginPath();
+    ctx.moveTo(-9.5, 13.5); ctx.quadraticCurveTo(-11.5, 4, -8.2, 1.5);
+    ctx.quadraticCurveTo(-2, -1, -4.5, 4.5); ctx.quadraticCurveTo(-6.5, 9, -3, 15); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e7dcfc';
+    ctx.beginPath(); ctx.ellipse(2.5, 7.5, 5.2, 4.2, 0.3, 0, TAU); ctx.fill();
+    // 블루베리 알알이 (컵 앞면)
+    ctx.fillStyle = '#4f66c9';
+    ctx.beginPath(); ctx.arc(-1.2, 4.6, 2.7, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(3.8, 11.2, 2.3, 0, TAU); ctx.fill();
+    // 요거트 위 블루베리 큼직 3알
+    const berry = (bx, by, br) => {
+      ctx.fillStyle = '#3f57c0';
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#6b82e0';
+      ctx.beginPath(); ctx.arc(bx - br * 0.3, by - br * 0.32, br * 0.42, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#2a3d98';
+      ctx.beginPath(); ctx.arc(bx + br * 0.1, by - br * 0.42, br * 0.2, 0, TAU); ctx.fill();
+    };
+    berry(-6.2, -11.4, 3.5);
+    berry(1.4, -13.2, 3.9);
+    berry(7.4, -10.6, 3.2);
+    // 민트 잎
+    ctx.save(); ctx.translate(9.5, -13.5); ctx.rotate(0.6);
+    ctx.fillStyle = '#57b35b'; ctx.beginPath(); ctx.ellipse(0, 0, 4.2, 2.2, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#8fd68c'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(3, 0); ctx.stroke();
+    ctx.restore();
+  } else if (art === 'soup') {
+    // 🥣 브로콜리 크림 수프: 크림빛 수프 그릇 + 브로콜리 송이 + 크루통
+    ctx.strokeStyle = 'rgba(110,160,120,.6)'; ctx.lineWidth = 1.9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-7, -12); ctx.quadraticCurveTo(-9.5, -15.5, -6.5, -18); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4.5, -12.5); ctx.quadraticCurveTo(2.5, -16, 5.2, -18.5); ctx.stroke();
+    // 그릇 몸통
+    const bg = ctx.createLinearGradient(0, -4, 0, 17);
+    bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#e3f2e0');
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.moveTo(-17, -4); ctx.quadraticCurveTo(-16, 13, 0, 15.5); ctx.quadraticCurveTo(16, 13, 17, -4); ctx.closePath(); ctx.fill();
+    ctx.lineWidth = 2.2; ctx.strokeStyle = '#7cbf7a'; ctx.stroke();
+    // 그릇 굽
+    ctx.fillStyle = '#9bd096'; ctx.beginPath(); ctx.ellipse(0, 15.2, 5.6, 1.7, 0, 0, TAU); ctx.fill();
+    // 그릇 테두리 + 크림빛 수프 표면
+    ctx.fillStyle = '#fbfff4'; ctx.beginPath(); ctx.ellipse(0, -4, 17, 5.2, 0, 0, TAU); ctx.fill();
+    ctx.lineWidth = 2.2; ctx.strokeStyle = '#7cbf7a'; ctx.stroke();
+    ctx.fillStyle = '#eaf4c4'; ctx.beginPath(); ctx.ellipse(0, -3.6, 13.6, 3.6, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(-3, -3.4, 7, 1.8, 0, 0.2, 2.6); ctx.stroke();
+    // 브로콜리 송이 (초록 구름 + 줄기)
+    ctx.fillStyle = '#7cc76f'; rr(ctx, -1.6, -8.5, 3.2, 5.5, 1.4); ctx.fill();
+    ctx.fillStyle = '#3f9a4b';
+    [[-4.4, -10.4, 3.1], [-0.6, -11.6, 3.4], [3.4, -10.2, 3.0], [0.2, -9.0, 2.8]].forEach(b => { ctx.beginPath(); ctx.arc(b[0], b[1], b[2], 0, TAU); ctx.fill(); });
+    ctx.fillStyle = '#6fc26a';
+    [[-3.3, -11.2, 1.2], [0.6, -12.5, 1.3], [3.3, -11.0, 1.1]].forEach(b => { ctx.beginPath(); ctx.arc(b[0], b[1], b[2], 0, TAU); ctx.fill(); });
+    // 크루통 2개
+    ctx.save(); ctx.translate(-9.4, -2.4); ctx.rotate(-0.25);
+    ctx.fillStyle = '#f3c36a'; ctx.strokeStyle = '#d1983b'; ctx.lineWidth = 1.2;
+    rr(ctx, -2.2, -2.2, 4.4, 4.4, 1.1); ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.translate(8.2, -1.4); ctx.rotate(0.35);
+    ctx.fillStyle = '#f3c36a'; ctx.strokeStyle = '#d1983b'; ctx.lineWidth = 1.2;
+    rr(ctx, -1.9, -1.9, 3.8, 3.8, 1); ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#57b35b'; ctx.beginPath(); ctx.ellipse(6.8, -7.8, 2.8, 1.4, 0.5, 0, TAU); ctx.fill();
+  } else if (art === 'caprese') {
+    // 🧀 토마토 카프레제: 토마토·모짜렐라·바질 잎 샐러드 접시
+    ctx.fillStyle = '#e94a36'; ctx.beginPath(); ctx.arc(-7.5, -7.5, 6.6, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ff8a70'; ctx.beginPath(); ctx.arc(-7.5, -7.5, 4.4, 0, TAU); ctx.fill();
+    // 모짜렐라 1
+    ctx.fillStyle = '#fffdf0'; ctx.strokeStyle = '#dccfae'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(1.5, -2.5, 8.4, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f6f0da'; ctx.beginPath(); ctx.arc(1.5, -2.5, 5.4, 0, TAU); ctx.fill();
+    // 토마토 1 (큼직)
+    ctx.fillStyle = '#ef4d37'; ctx.strokeStyle = '#bf3323'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(5.4, 5.4, 8.6, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ff8b72'; ctx.beginPath(); ctx.arc(5.4, 5.4, 5.9, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ffd4c2';
+    [[5.4, 5.4, 1.4, 1.9], [2.6, 4.4, 1.1, 1.5], [8.0, 4.0, 1.1, 1.5], [4.2, 8.2, 1.1, 1.5], [7.6, 7.8, 1.1, 1.5]].forEach(s => { ctx.beginPath(); ctx.ellipse(s[0], s[1], s[2], s[3], 0.4, 0, TAU); ctx.fill(); });
+    // 모짜렐라 2
+    ctx.fillStyle = '#fffdf0'; ctx.strokeStyle = '#dccfae'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(-9.8, 6.6, 6.8, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f6f0da'; ctx.beginPath(); ctx.arc(-9.8, 6.6, 4.1, 0, TAU); ctx.fill();
+    // 바질 잎
+    const leaf = (lx, ly, rot, sc) => {
+      ctx.save(); ctx.translate(lx, ly); ctx.rotate(rot); ctx.scale(sc, sc);
+      ctx.fillStyle = '#3f9a4b'; ctx.beginPath(); ctx.ellipse(0, 0, 5.4, 2.7, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#8fd68c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-4.2, 0); ctx.lineTo(4.2, 0); ctx.stroke();
+      ctx.restore();
+    };
+    leaf(-0.5, -8.2, -0.5, 1.05);
+    leaf(8.8, -1.8, 0.7, 0.9);
+    leaf(-6.2, 0.8, -0.2, 0.85);
+    // 발사믹 드레싱 점
+    ctx.fillStyle = '#5d3323';
+    [[3.0, -3.6, 1.0], [-11.4, 8.2, 0.9], [8.4, 10.2, 0.8]].forEach(d => { ctx.beginPath(); ctx.arc(d[0], d[1], d[2], 0, TAU); ctx.fill(); });
+  }
+  ctx.restore();
+  // 반짝 하이라이트
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  ctx.beginPath(); ctx.arc(-12, -14, 2.2, 0, TAU); ctx.fill();
   ctx.restore();
 }
 
@@ -1509,19 +1719,24 @@ function drawStep(ctx, n, T) {
     ctx.restore();
   }
 
-  // 슈퍼푸드
+  // 슈퍼푸드 (생채소 이모지 + 맛있는 요리 접시 배지)
   if (n.kind === 'veggie' && !n.eaten) {
-    const veg = VEGGIES[n.veg];
+    const veg = SUPERFOODS[n.veg];
     const bob = Math.sin(G.clock * 3.2 + n.i) * 3;
     const vx = x - n.dir * 12, vy = y - 31 + bob;
     ctx.save();
-    const g = ctx.createRadialGradient(vx, vy, 4, vx, vy, 34);
+    const glowR = veg.art ? 40 : 34;
+    const g = ctx.createRadialGradient(vx, vy, 4, vx, vy, glowR);
     g.addColorStop(0, 'rgba(255,255,220,.95)');
     g.addColorStop(0.6, 'rgba(205,244,165,.55)');
     g.addColorStop(1, 'rgba(205,244,165,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(vx, vy, 34, 0, TAU); ctx.fill();
-    ctx.font = emojiFont(42); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(veg.e, vx, vy);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(vx, vy, glowR, 0, TAU); ctx.fill();
+    if (veg.art) {
+      drawDish(ctx, veg.art, vx, vy, 25);
+    } else {
+      ctx.font = emojiFont(42); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(veg.e, vx, vy);
+    }
     ctx.restore();
   }
 
@@ -1656,6 +1871,28 @@ function drawChar(ctx, T) {
     ctx.restore();
   }
 
+  // 🎉 레벨업 반짝임: 캐릭터 둘레로 금빛 고리가 퍼지고 별이 반짝
+  if (T.levelFlash > 0 && !T.fall) {
+    const u = 1 - T.levelFlash / LEVEL_FLASH_SECS;
+    const cy = py - CHAR_H * 0.5;
+    const rad = 42 + u * 86;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - u) * 0.95;
+    ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 7 * (1 - u * 0.55);
+    ctx.beginPath(); ctx.arc(px, cy, rad, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = Math.max(0, 1 - u * 1.15);
+    ctx.strokeStyle = '#fff6c4'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(px, cy, rad * 0.72, 0, TAU); ctx.stroke();
+    for (let j = 0; j < 6; j++) {
+      const a = j * TAU / 6 + u * 1.6;
+      const sx = px + Math.cos(a) * (rad + 10), sy = cy + Math.sin(a) * (rad + 10);
+      ctx.globalAlpha = Math.max(0, 1 - u);
+      ctx.fillStyle = '#fff7c9';
+      drawStarPath(ctx, sx, sy, 8 * (1 - u * 0.45), 4, 0.42); ctx.fill();
+    }
+    ctx.restore();
+  }
+
   // 추락 뒤 머리 위에서 핑그르르 도는 별
   if (T.dizzy > 0) {
     const fade = Math.min(1, T.dizzy / 0.4);
@@ -1728,7 +1965,7 @@ function drawTeam(T) {
   drawBG(T);
   drawPetals(T);
 
-  // 추락 중에는 화면이 살짝 흔들리는 쿵 느낌
+  // 추락 중에는 화면이 약간 흔들리는 쿵 느낌
   let shx = 0, shy = 0;
   if (T.fall) {
     const k = 1 - T.fall.t / T.fall.dur;
@@ -1803,8 +2040,8 @@ function startGame() {
   G.teams.forEach((T, i) => {
     T.name = settings.names[i];
     T.char = settings.chars[i];
-    T.face = 1; T.cur = 0; T.health = START_HEALTH; T.steps = 0; T.superfoods = 0; T.elevators = 0;
-    T.power = 0; T.stun = 0; T.turnLock = 0; T.turnAnim = 0; T.hopT = 0; T.riding = null; T.fall = null; T.dizzy = 0;
+    T.face = 1; T.cur = 0; T.level = START_LEVEL; T.energy = START_ENERGY; T.steps = 0; T.superfoods = 0; T.elevators = 0;
+    T.power = 0; T.stun = 0; T.turnLock = 0; T.turnAnim = 0; T.hopT = 0; T.riding = null; T.fall = null; T.dizzy = 0; T.levelFlash = 0;
     T.fx = []; T.sparks = []; T.toastTimer = 0;
     T.gen = newStair(i);
     ensureNodes(T, 14);
@@ -1814,7 +2051,10 @@ function startGame() {
     T.camX = 0; T.camY = T.vy - 0.22 * ((T.ch || 200) / Math.max(0.01, T.s));
     T.el.name.textContent = T.name;
     T.el.ava.src = CHARS[T.char].src;
-    T.el.health.textContent = T.health;
+    T.el.level.textContent = 'Lv.' + T.level;
+    T.el.energy.textContent = T.energy;
+    T.el.energyBar.style.width = '0%';
+    T.el.levelWrap.classList.remove('bump', 'flash');
     T.el.veg.textContent = '0';
     hideToast(T);
     updateFaceUI(T);
@@ -1883,8 +2123,9 @@ function endGame() {
   $pauseBtn.textContent = '⏸';
   bgmStop();   // 결과 화면과 동시에 BGM 완전 정지
   const A = G.teams[0], B = G.teams[1];
-  if (A.health > B.health) series.wins[0]++;
-  else if (B.health > A.health) series.wins[1]++;
+  const c = compareTeams(A, B);
+  if (c > 0) series.wins[0]++;
+  else if (c < 0) series.wins[1]++;
   else series.draws++;
   saveSeries();
   updateSeriesUI();
@@ -1893,10 +2134,15 @@ function endGame() {
   showScreen('result');
 }
 
+/* 승부 기준: ⭐ 쑥쑥 레벨이 높은 팀 → 같으면 💚 건강 에너지가 많은 팀 */
+function compareTeams(a, b) {
+  if (a.level !== b.level) return a.level - b.level;
+  return a.energy - b.energy;
+}
 function buildResult() {
   const A = G.teams[0], B = G.teams[1];
-  const tie = A.health === B.health;
-  const aWin = A.health > B.health;
+  const tie = compareTeams(A, B) === 0;
+  const aWin = compareTeams(A, B) > 0;
   $('#winnerTitle').textContent = tie
     ? '🤝 무승부! 둘 다 쑥쑥!'
     : `🏆 ${(aWin ? A : B).name} 승리!`;
@@ -1913,9 +2159,11 @@ function buildResult() {
       ${isWinner && !tie ? '<span class="crown">👑</span>' : ''}
       <img class="rchar" src="${CHARS[T.char].src}" alt="${CHARS[T.char].name}" draggable="false">
       <div class="rname">${tie ? '🤝' : (isWinner ? '🥇' : '🥈')} ${escapeHTML(T.name)}</div>
-      <div class="rhealth">${T.health}<small>세</small></div>
+      <div class="rlevel"><span class="rl-ico">⭐</span>Lv.${T.level}<small>쑥쑥 레벨</small></div>
+      <div class="renergy">💚 건강 에너지 <b>${T.energy}</b><small>/${ENERGY_PER_LEVEL}</small>
+        <span class="rbar"><i style="width:${Math.round(clamp(T.energy / ENERGY_PER_LEVEL * 100, 0, 100))}%"></i></span>
+        <span class="rsteps">🪜 ${T.steps}칸</span></div>
       <div class="rstats">
-        <span>🪜 오른 칸 <b>${T.steps}</b>칸</span>
         <span>🥦 슈퍼푸드 <b>${T.superfoods}</b>개</span>
         <span>🛗 엘리베이터 <b>${T.elevators}</b>번</span>
       </div>
@@ -2230,21 +2478,27 @@ window.__ssukssuk = {
     series: { wins: [...series.wins], draws: series.draws },
     muted,
     teams: G.teams.map(T => ({
-      name: T.name, char: T.char, health: T.health, steps: T.steps, superfoods: T.superfoods, elevators: T.elevators,
-      face: T.face, cur: T.cur, power: +T.power.toFixed(2), stun: +T.stun.toFixed(2),
+      name: T.name, char: T.char, level: T.level, energy: T.energy, steps: T.steps, superfoods: T.superfoods, elevators: T.elevators,
+      face: T.face, cur: T.cur, power: +T.power.toFixed(2), stun: +T.stun.toFixed(2), levelFlash: +T.levelFlash.toFixed(2),
       riding: !!T.riding, falling: !!T.fall, dizzy: +T.dizzy.toFixed(2),
       fall: T.fall ? { t: +T.fall.t.toFixed(2), dur: T.fall.dur, drop: T.fall.drop } : null, x: +T.vx.toFixed(1), y: +T.vy.toFixed(1),
       toast: T.el.toast.textContent, toastOn: T.el.toast.classList.contains('show'),
       toastKind: T.el.toast.className,
       powerChipOn: T.el.powerChip.classList.contains('show'),
       stagePowered: T.el.stage.classList.contains('powered'),
-      healthText: T.el.health.textContent, vegText: T.el.veg.textContent, faceText: T.el.face.textContent,
+      levelText: T.el.level.textContent, energyText: T.el.energy.textContent,
+      energyBarWidth: T.el.energyBar.style.width,
+      levelBump: T.el.levelWrap.classList.contains('flash'),
+      vegText: T.el.veg.textContent, faceText: T.el.face.textContent,
       canvas: { w: T.el.canvas.clientWidth, h: T.el.canvas.clientHeight, bw: T.el.canvas.width, bh: T.el.canvas.height, s: +T.s.toFixed(3) },
       elev: (T.gen && T.gen.nodes[T.cur] && T.gen.nodes[T.cur].elev) ? { ...T.gen.nodes[T.cur].elev } : null,
     })),
     audio: { paused: bgm.paused, currentTime: +bgm.currentTime.toFixed(2), muted: bgm.muted, volume: bgm.volume, src: bgm.currentSrc },
   }),
   nodes: (t, upto = 16) => G.teams[t].gen.nodes.slice(0, upto).map(n => ({ i: n.i, x: n.x, y: n.y, dir: n.dir, bend: n.bend, kind: n.kind, veg: n.veg, eaten: n.eaten, elev: n.elev ? { ...n.elev } : null })),
+  superfoods: () => SUPERFOODS.map(s => ({ e: s.e, name: s.name, toast: s.toast, short: s.short, art: s.art || null })),
+  constants: () => ({ START_LEVEL, START_ENERGY, ENERGY_PER_LEVEL, ELEV_PENALTY, FALL_STEPS }),
+  drawDish: (ctx, art, x, y, r) => drawDish(ctx, art, x, y, r),
   start: () => startGame(),
   end: () => endGame(),
   act: (t, a) => { const T = G.teams[t]; if (!T) return; if (a === 'turn') actTurn(T); else actClimb(T); },
