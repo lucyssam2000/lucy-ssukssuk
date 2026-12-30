@@ -752,8 +752,10 @@ const DIFF = {
 };
 const START_HEALTH = 80;
 const POWER_SECS = 4;
-const STUN_SECS = 0.5;
-const STUMBLE_PENALTY = 1;   // 초
+const FALL_STEPS = 3;        // 추락 벌칙: 최대 3칸 아래로 뚝
+const FALL_SECS = 0.45;      // 떨어져 착지하는 모션 시간
+const FALL_AIR_END = 0.74;   // FALL_SECS 중 공중 포물선 구간 비율(이후 착지 스쿼시)
+const DIZZY_SECS = 0.55;     // 착지 뒤 💫 핑그르르 별이 남는 시간
 const ELEV_PENALTY = 2;      // 살
 const HOP_DUR = 0.26;
 const ELEV_RIDE_DUR = 1.05;
@@ -861,10 +863,14 @@ const sfx = {
     [659, 784, 988, 1175, 1568].forEach((f, i) => note(f, i * 0.055, 0.22, { type: 'triangle', gain: 0.13 }));
     note(1976, 0.3, 0.3, { type: 'sine', gain: 0.06 });
   },
-  stumble() {
+  fall() {
     if (!ac()) return;
-    note(340, 0, 0.16, { type: 'sawtooth', gain: 0.06, slideTo: 130 });
-    note(300, 0.15, 0.2, { type: 'triangle', gain: 0.1, slideTo: 95 });
+    // 미끄러져 떨어지는 하강 슬라이드 + 착지 쿵
+    note(980, 0, 0.42, { type: 'sawtooth', gain: 0.075, slideTo: 120 });
+    note(1320, 0, 0.38, { type: 'triangle', gain: 0.09, slideTo: 170 });
+    noiseBurst(0.02, 0.26, 0.055, 2200, 260);
+    note(210, 0.33, 0.13, { type: 'square', gain: 0.055, slideTo: 70 });
+    noiseBurst(0.33, 0.1, 0.09, 380, 90);
   },
   elevator() {
     if (!ac()) return;
@@ -987,7 +993,7 @@ function buildTeams() {
     const T = {
       i, name: settings.names[i], char: settings.chars[i],
       face: 1, cur: 0, health: START_HEALTH, steps: 0, superfoods: 0, elevators: 0,
-      power: 0, stun: 0, turnLock: 0, turnAnim: 0, hopT: 0, riding: null,
+      power: 0, stun: 0, turnLock: 0, turnAnim: 0, hopT: 0, riding: null, fall: null, dizzy: 0,
       fx: [], sparks: [], toastTimer: 0,
       vx: 0, vy: 0, camX: 0, camY: 0, cw: 0, ch: 0, s: 1, dpr: 1, ctx: null, gen: null,
       el: {
@@ -1059,6 +1065,31 @@ function spawnSparks(T, x, y, n = 14, colors = ['#ffe066', '#ffd43b', '#9be36d',
     });
   }
 }
+/* 추락 연출: 흙먼지 퐁퐁 + 핑그르르 별 */
+function spawnDust(T, x, y, n = 12) {
+  const cols = ['#ecd9b8', '#d8c09a', '#fff0d2'];
+  for (let k = 0; k < n; k++) {
+    const a = rand(0, TAU), sp = rand(30, 140);
+    T.sparks.push({
+      x: x + rand(-18, 18), y: y + rand(-8, 8),
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6 - 30,
+      life: rand(0.45, 0.8), age: 0, r: rand(4, 9),
+      col: cols[k % cols.length], shape: 'dust', grav: 30,
+    });
+  }
+}
+function spawnStars(T, x, y, n = 6) {
+  const cols = ['#ffe066', '#fff3b0', '#ffd43b'];
+  for (let k = 0; k < n; k++) {
+    const a = rand(0, TAU), sp = rand(70, 190);
+    T.sparks.push({
+      x: x + rand(-10, 10), y: y + rand(-12, 12),
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80,
+      life: rand(0.5, 0.85), age: 0, r: rand(5, 8),
+      col: cols[k % cols.length], shape: 'star', grav: 170,
+    });
+  }
+}
 
 /* ============================================================
    게임 규칙
@@ -1068,7 +1099,7 @@ function canAct(T) {
 }
 function actTurn(T) {
   if (!canAct(T)) return;
-  if (T.turnLock > 0) return;
+  if (T.turnLock > 0 || T.stun > 0 || T.fall) return;
   T.face = -T.face;
   T.turnLock = 0.10;
   T.turnAnim = 0.14;
@@ -1077,7 +1108,7 @@ function actTurn(T) {
 }
 function actClimb(T) {
   if (!canAct(T)) return;
-  if (T.stun > 0) return;
+  if (T.stun > 0 || T.fall) return;
   ensureNodes(T, T.cur + 12);
   const curN = T.gen.nodes[T.cur];
   const next = T.gen.nodes[T.cur + 1];
@@ -1086,7 +1117,7 @@ function actClimb(T) {
   } else if (curN.elev && T.face === curN.elev.dir) {
     rideElevator(T, curN);
   } else {
-    stumble(T);
+    fallPenalty(T);
   }
 }
 function walkTo(T, idx) {
@@ -1114,15 +1145,42 @@ function walkTo(T, idx) {
   updateTeamUI(T);
   ensureNodes(T, T.cur + 12);
 }
-function stumble(T) {
-  T.stun = STUN_SECS;
-  T.stumbleAnim = STUN_SECS;
-  G.timeLeft = Math.max(0, G.timeLeft - STUMBLE_PENALTY);
-  addFloat(T, T.vx, T.vy - CHAR_H - 6, `휘청! -${STUMBLE_PENALTY}초`, '#d14343', 0.95, 27);
-  showToast(T, `😵 휘청! 계단 방향을 봐요 (-${STUMBLE_PENALTY}초)`, 'bad');
-  sfx.stumble();
+/* 추락 벌칙: 방향을 잘못 눌러 발을 헛디디면 최대 3칸 아래 계단으로 뚝 떨어진다 */
+function fallPenalty(T) {
+  const fromCur = T.cur;
+  const newCur = Math.max(0, fromCur - FALL_STEPS);
+  const dropped = fromCur - newCur;            // 실제로 떨어진 칸수 (맨 아래에서는 0~2칸)
+  const from = { x: T.vx, y: T.vy };
+  const spinDir = T.face > 0 ? 1 : -1;
+  ensureNodes(T, newCur + 14);
+  const landN = T.gen.nodes[newCur];
+  const nextN = T.gen.nodes[newCur + 1];
+
+  T.cur = newCur;
+  T.stun = FALL_SECS;
+  T.dizzy = FALL_SECS + DIZZY_SECS;
+  if (dropped > 0) T.health = Math.max(START_HEALTH, T.health - dropped);   // 80세 밑으로는 내려가지 않음
+  T.fall = {
+    t: 0, dur: FALL_SECS, drop: dropped,
+    from, to: { x: landN.x, y: landN.y - 4 },
+    arc: 30, side: spinDir * 34, spin: spinDir * TAU,
+  };
+  // 떨어진 칸에서 바로 다음 칸을 밟을 수 있게 방향(face) 자동 정렬
+  if (nextN) T.face = nextN.dir;
+  T.turnLock = 0; T.turnAnim = 0; T.hopT = 0; T.riding = null;
+  updateFaceUI(T);
+
+  // 연출: 떨어질 때 먼지·별 + 착지할 때 다시 먼지·별, 하강 슬라이드 효과음
+  spawnDust(T, from.x, from.y - 4, 10);
+  spawnStars(T, from.x, from.y - CHAR_H * 0.7, 5);
+  addFloat(T, from.x, from.y - CHAR_H - 8, dropped > 0 ? `-${dropped}칸!` : '으악!', '#d14343', 1.0, 31);
+  if (dropped > 0) addFloat(T, landN.x, landN.y - CHAR_H - 28, `-${dropped}살`, '#d14343', 1.05, 27);
+  showToast(T, dropped > 0 ? `😵 으악! 추락! (-${dropped}칸)` : '😵 으악! 추락! (맨 아래 계단)', 'bad');
+  sfx.fall();
   const btn = T.el.root.querySelector('.ctrl.climb');
   if (btn) { btn.classList.remove('shakeX'); void btn.offsetWidth; btn.classList.add('shakeX'); }
+  updateTeamUI(T);
+  ensureNodes(T, T.cur + 12);
 }
 function rideElevator(T, curN) {
   const landIdx = T.cur + 2;   // 한 칸 건너뛰어 도착
@@ -1163,6 +1221,21 @@ function fitAll() {
   });
 }
 function charVisual(T) {
+  if (T.fall) {
+    const r = T.fall, u = clamp(r.t / r.dur, 0, 1);
+    if (u < FALL_AIR_END) {
+      // 공중 구간: 아래로 포물선을 그리며 핑그르르 한 바퀴
+      const p = u / FALL_AIR_END;
+      return {
+        x: lerp(r.from.x, r.to.x, p) + Math.sin(p * Math.PI) * r.side,
+        y: lerp(r.from.y, r.to.y, p * p) - Math.sin(p * Math.PI) * r.arc,
+        sc: 1, rot: r.spin * p, sq: 1,
+      };
+    }
+    // 착지 구간: 납작 눌렸다 폈다 (쿵)
+    const q = (u - FALL_AIR_END) / (1 - FALL_AIR_END);
+    return { x: r.to.x, y: r.to.y, sc: 1, rot: 0, sq: 1 - 0.22 * Math.sin(q * Math.PI) };
+  }
   if (!T.riding) return { x: T.vx, y: T.vy, sc: 1 };
   const r = T.riding, t = r.t, u1 = 0.30, u2 = 0.66;
   if (t < u1) {
@@ -1184,11 +1257,25 @@ function charVisual(T) {
 function updateTeam(T, dt) {
   if (T.power > 0) { T.power = Math.max(0, T.power - dt); updatePowerUI(T); }
   if (T.stun > 0) T.stun = Math.max(0, T.stun - dt);
+  if (T.dizzy > 0) T.dizzy = Math.max(0, T.dizzy - dt);
   if (T.turnLock > 0) T.turnLock = Math.max(0, T.turnLock - dt);
   if (T.turnAnim > 0) T.turnAnim = Math.max(0, T.turnAnim - dt);
   if (T.hopT > 0) T.hopT = Math.max(0, T.hopT - dt);
 
-  if (T.riding) {
+  if (T.fall) {
+    T.fall.t += dt;
+    if (T.fall.t >= T.fall.dur) {
+      const r = T.fall;
+      T.fall = null;
+      T.vx = r.to.x; T.vy = r.to.y;
+      // 착지 쿵: 먼지 퐁 + 별 팡
+      spawnDust(T, T.vx, T.vy - 2, 12);
+      spawnStars(T, T.vx, T.vy - CHAR_H * 0.75, 6);
+    } else {
+      const v = charVisual(T);
+      T.vx = v.x; T.vy = v.y;
+    }
+  } else if (T.riding) {
     T.riding.t += dt;
     if (T.riding.t >= T.riding.dur) {
       T.vx = T.riding.to.x; T.vy = T.riding.to.y;
@@ -1230,7 +1317,7 @@ function updateTeam(T, dt) {
   }
   for (let i = T.sparks.length - 1; i >= 0; i--) {
     const s = T.sparks[i];
-    s.age += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 220 * dt;
+    s.age += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += (s.grav == null ? 220 : s.grav) * dt;
     if (s.age >= s.life) T.sparks.splice(i, 1);
   }
 }
@@ -1501,22 +1588,30 @@ function drawAura(ctx, px, py) {
   ctx.restore();
 }
 
+function drawStarPath(ctx, x, y, r, n = 4, inner = 0.42) {
+  ctx.beginPath();
+  for (let j = 0; j < n * 2; j++) {
+    const rr = j % 2 === 0 ? r : r * inner;
+    const a = -Math.PI / 2 + j * Math.PI / n;
+    const qx = x + Math.cos(a) * rr, qy = y + Math.sin(a) * rr;
+    j === 0 ? ctx.moveTo(qx, qy) : ctx.lineTo(qx, qy);
+  }
+  ctx.closePath();
+}
+
 function drawChar(ctx, T) {
   const img = charImgs[T.char];
   if (!img || !img.complete || !img.naturalWidth) return;
   const v = charVisual(T);
-  let px = v.x, py = v.y, sc = v.sc, rot = 0, sq = 1;
+  let px = v.x, py = v.y, sc = v.sc, rot = v.rot || 0, sq = v.sq || 1;
+  const fallU = T.fall ? T.fall.t / T.fall.dur : 1;
+  const falling = !!T.fall && fallU < FALL_AIR_END;   // 공중에서 핑그르르 도는 중
 
-  if (!T.riding) {
+  if (!T.riding && !T.fall) {
     if (T.hopT > 0) {
       const u = 1 - T.hopT / HOP_DUR;
       py -= Math.sin(Math.min(1, u) * Math.PI) * 11;
       sq = 1 + Math.sin(Math.min(1, u) * Math.PI) * 0.05;
-    }
-    if (T.stun > 0) {
-      const k = T.stun / STUN_SECS;
-      rot = Math.sin(G.clock * 42) * 0.17 * k;
-      px += Math.sin(G.clock * 55) * 3 * k;
     }
   }
   const tk = T.turnAnim > 0 ? T.turnAnim / 0.14 : 0;
@@ -1526,20 +1621,48 @@ function drawChar(ctx, T) {
 
   // 그림자
   ctx.save();
-  ctx.globalAlpha = 0.22 * sc;
+  ctx.globalAlpha = 0.22 * sc * (falling ? 0.5 : 1);
   ctx.fillStyle = '#5b2c14';
   ctx.beginPath(); ctx.ellipse(px, py + 2, 34 * sc, 9 * sc, 0, 0, TAU); ctx.fill();
   ctx.restore();
 
   // 캐릭터
-  const h = CHAR_H * sc * sq;
-  const w = h * img.naturalWidth / img.naturalHeight;
-  ctx.save();
-  ctx.translate(px, py);
-  ctx.rotate(rot);
-  ctx.scale(T.face * squashX, 1);
-  ctx.drawImage(img, -w / 2, -h, w, h);
-  ctx.restore();
+  const ratio = img.naturalWidth / img.naturalHeight;
+  if (falling) {
+    // 몸통 가운데를 축으로 빙글 도는 추락 모션
+    const ch = CHAR_H * sc, cw = ch * ratio;
+    ctx.save();
+    ctx.translate(px, py - ch / 2);
+    ctx.rotate(rot);
+    ctx.scale(T.face, 1);
+    ctx.drawImage(img, -cw / 2, -ch / 2, cw, ch);
+    ctx.restore();
+  } else {
+    const h = CHAR_H * sc * sq;
+    const w = h * ratio;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(rot);
+    ctx.scale(T.face * squashX, 1);
+    ctx.drawImage(img, -w / 2, -h, w, h);
+    ctx.restore();
+  }
+
+  // 추락 뒤 머리 위에서 핑그르르 도는 별
+  if (T.dizzy > 0) {
+    const fade = Math.min(1, T.dizzy / 0.4);
+    ctx.save();
+    ctx.font = emojiFont(30);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let j = 0; j < 3; j++) {
+      const a = G.clock * 11 + j * TAU / 3;
+      const sx = px + Math.cos(a) * 46;
+      const sy = py - CHAR_H * 0.95 + Math.sin(a) * 12;
+      ctx.globalAlpha = fade * (0.6 + 0.4 * Math.sin(a + j));
+      ctx.fillText('💫', sx, sy);
+    }
+    ctx.restore();
+  }
 
   // 슈퍼푸드 파워 반짝이 텍스트
   if (T.power > 0 && !T.riding) {
@@ -1556,13 +1679,21 @@ function drawChar(ctx, T) {
 
 function drawFx(ctx, T) {
   const t = G.clock;
-  // 반짝이 입자
+  // 반짝이 입자 (별·먼지·기본 반짝이)
   for (const s of T.sparks) {
     const a = 1 - s.age / s.life;
     ctx.save();
-    ctx.globalAlpha = Math.max(0, a);
     ctx.fillStyle = s.col;
-    ctx.beginPath(); ctx.arc(s.x, s.y, s.r * (0.5 + a * 0.5), 0, TAU); ctx.fill();
+    if (s.shape === 'star') {
+      ctx.globalAlpha = Math.max(0, a);
+      drawStarPath(ctx, s.x, s.y, s.r * (0.7 + a * 0.8), 4, 0.42); ctx.fill();
+    } else if (s.shape === 'dust') {
+      ctx.globalAlpha = Math.max(0, a * 0.8);
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * (0.7 + (1 - a) * 0.9), 0, TAU); ctx.fill();
+    } else {
+      ctx.globalAlpha = Math.max(0, a);
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * (0.5 + a * 0.5), 0, TAU); ctx.fill();
+    }
     ctx.restore();
   }
   // 떠오르는 글씨
@@ -1589,8 +1720,15 @@ function drawTeam(T) {
   drawBG(T);
   drawPetals(T);
 
+  // 추락 중에는 화면이 살짝 흔들리는 쿵 느낌
+  let shx = 0, shy = 0;
+  if (T.fall) {
+    const k = 1 - T.fall.t / T.fall.dur;
+    shx = Math.sin(G.clock * 95) * 5 * k;
+    shy = Math.cos(G.clock * 80) * 3 * k;
+  }
   ctx.save();
-  ctx.translate(T.cw / 2 - T.camX * T.s, T.ch / 2 - T.camY * T.s);
+  ctx.translate(T.cw / 2 - T.camX * T.s + shx, T.ch / 2 - T.camY * T.s + shy);
   ctx.scale(T.s, T.s);
 
   ensureNodes(T, T.cur + 12);
@@ -1658,7 +1796,7 @@ function startGame() {
     T.name = settings.names[i];
     T.char = settings.chars[i];
     T.face = 1; T.cur = 0; T.health = START_HEALTH; T.steps = 0; T.superfoods = 0; T.elevators = 0;
-    T.power = 0; T.stun = 0; T.turnLock = 0; T.turnAnim = 0; T.hopT = 0; T.riding = null;
+    T.power = 0; T.stun = 0; T.turnLock = 0; T.turnAnim = 0; T.hopT = 0; T.riding = null; T.fall = null; T.dizzy = 0;
     T.fx = []; T.sparks = []; T.toastTimer = 0;
     T.gen = newStair(i);
     ensureNodes(T, 14);
@@ -2077,7 +2215,8 @@ window.__ssukssuk = {
     teams: G.teams.map(T => ({
       name: T.name, char: T.char, health: T.health, steps: T.steps, superfoods: T.superfoods, elevators: T.elevators,
       face: T.face, cur: T.cur, power: +T.power.toFixed(2), stun: +T.stun.toFixed(2),
-      riding: !!T.riding, x: +T.vx.toFixed(1), y: +T.vy.toFixed(1),
+      riding: !!T.riding, falling: !!T.fall, dizzy: +T.dizzy.toFixed(2),
+      fall: T.fall ? { t: +T.fall.t.toFixed(2), dur: T.fall.dur, drop: T.fall.drop } : null, x: +T.vx.toFixed(1), y: +T.vy.toFixed(1),
       toast: T.el.toast.textContent, toastOn: T.el.toast.classList.contains('show'),
       toastKind: T.el.toast.className,
       powerChipOn: T.el.powerChip.classList.contains('show'),
