@@ -582,6 +582,47 @@ body.low-mode .ctrl .c-label{font-size:clamp(17px,min(2.2vw,3.5dvh),36px)}
   .start-stage{gap:3px}
   .opt-row,.team-box,.scoreboard{padding-top:2px;padding-bottom:2px}
 }
+
+/* ============================================================
+   👤 1인 모드 플레이 (기본은 2인 대결 그대로 · 혼자 연습할 때만 켜짐)
+   ============================================================ */
+.solo-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:.3em;
+  font-family:var(--font-title); font-weight:400;
+  font-size:clamp(14px,min(1.7vw,2.6dvh),25px); color:#3f7a2f; letter-spacing:.3px;
+  background:rgba(255,253,246,.96); border:clamp(2px,.32dvh,3px) solid #a9d8a0; border-radius:999px;
+  padding:clamp(3px,.7dvh,8px) clamp(16px,2.6vw,36px); cursor:pointer; white-space:nowrap;
+  box-shadow:0 3px 0 #b9d9ae, 0 5px 12px rgba(60,120,50,.14); touch-action:none;
+  margin-top:calc(clamp(1px,.4dvh,6px) * -1 - 2px);
+}
+.solo-btn:active{transform:translateY(2px); box-shadow:0 1px 0 #b9d9ae}
+/* 1인: 상대 팀 패널을 숨기고 1팀 무대를 화면 가득 */
+body.solo-mode .arena{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
+body.solo-mode .team1{display:none}
+body.solo-mode #seriesBadge{display:none}
+body.solo-mode .series-final{display:none}
+body.solo-mode .result-cards{grid-template-columns:1fr;width:min(560px,100%)}
+.solo-record{
+  display:flex; align-items:center; justify-content:center; gap:clamp(5px,1.2vw,14px); flex-wrap:wrap;
+  background:linear-gradient(180deg,#fff7dc,#ffe9a8); border:clamp(2px,.4dvh,3px) solid #f2b23e; border-radius:999px;
+  padding:clamp(4px,.9dvh,9px) clamp(12px,2.6vw,30px);
+  box-shadow:0 4px 0 rgba(200,150,50,.35), 0 0 20px rgba(255,190,70,.35), inset 0 1px 0 rgba(255,255,255,.6);
+  font-family:var(--font-title); font-size:clamp(14px,min(1.9vw,2.9dvh),26px); color:#7a4a1e; max-width:100%;
+}
+.solo-record[hidden]{display:none}
+.solo-record .sr-new{color:#c9422f}
+.solo-record .sr-best{color:#7a4a1e; white-space:nowrap}
+.solo-record .sr-prev{color:#a0856c; font-size:.82em; white-space:nowrap}
+.solo-record.new{animation:toastPop .5s ease}
+@media (max-width: 640px){
+  .solo-btn{font-size:clamp(14px,4vw,19px); padding:4px 18px; border-width:2px}
+  .solo-record{font-size:clamp(12px,3.4vw,17px); padding:4px 12px; gap:5px}
+  body.solo-mode #winnerTitle{font-size:clamp(17px,4.9vw,27px); word-break:keep-all}
+  body.solo-mode .result-cards{width:min(94vw,560px)}
+}
+@media (max-height: 480px) and (orientation: landscape){
+  .solo-btn{font-size:15px; padding:2px 16px}
+}
 </style>
 </head>
 <body data-screen="start">
@@ -654,6 +695,7 @@ body.low-mode .ctrl .c-label{font-size:clamp(17px,min(2.2vw,3.5dvh),36px)}
       </div>
     </div>
     <button id="startBtn" class="start-btn" type="button">🌱 씩씩하게 출발!</button>
+    <button id="soloBtn" class="solo-btn" type="button" aria-label="1인 모드 플레이">👤 1인 모드 플레이</button>
   </div>
 </section>
 
@@ -744,6 +786,7 @@ body.low-mode .ctrl .c-label{font-size:clamp(17px,min(2.2vw,3.5dvh),36px)}
     <div class="result-top">
       <p class="result-kicker">🌱 오늘의 무한 쑥쑥 계단 결과</p>
       <h2 id="winnerTitle">🏆 승리!</h2>
+      <div class="solo-record" id="soloRecord" hidden></div>
       <div class="series-final" id="seriesFinal"></div>
     </div>
     <div class="result-cards" id="resultCards"></div>
@@ -815,6 +858,30 @@ const STORE_MUTE = 'ssukssuk-muted-v1';
 const settings = { duration: 30, difficulty: 'easy', low: false, names: [...DEFAULT_NAMES], chars: ['girl', 'boy'] };
 const series = { wins: [0, 0], draws: 0 };
 let muted = false;
+
+/* 👤 1인 모드 플레이 (기본은 2인 대결) + localStorage 최고 기록 (⭐ 쑥쑥 레벨 · 💚 건강 에너지) */
+let solo = false;
+const STORE_SOLO_BEST = 'ssukssuk-solo-best-v1';
+const soloBest = { level: START_LEVEL, energy: START_ENERGY, steps: 0 };
+let soloNewRecord = false;
+let soloPrevBest = { level: START_LEVEL, energy: START_ENERGY, steps: 0 };
+try {
+  const sb = JSON.parse(localStorage.getItem(STORE_SOLO_BEST) || 'null');
+  if (sb) {
+    soloBest.level = Math.max(START_LEVEL, Math.floor(+sb.level) || START_LEVEL);
+    soloBest.energy = clamp(Math.floor(+sb.energy) || 0, 0, ENERGY_PER_LEVEL - 1);
+    soloBest.steps = Math.max(0, Math.floor(+sb.steps) || 0);
+  }
+} catch (e) {}
+const activeIdxs = () => (solo ? [0] : [0, 1]);
+function soloCompare(a, b) {
+  if (a.level !== b.level) return a.level - b.level;
+  if (a.energy !== b.energy) return a.energy - b.energy;
+  return (a.steps || 0) - (b.steps || 0);
+}
+function saveSoloBest() {
+  try { localStorage.setItem(STORE_SOLO_BEST, JSON.stringify({ level: soloBest.level, energy: soloBest.energy, steps: soloBest.steps })); } catch (e) {}
+}
 
 const G = {
   running: false, paused: false, timeLeft: 30, duration: 30,
@@ -1430,9 +1497,9 @@ function tick(ts) {
     G.lastSec = sec;
   }
 
-  for (const T of G.teams) updateTeam(T, dt);
+  for (const t of activeIdxs()) updateTeam(G.teams[t], dt);
   drawTeam(G.teams[0]);
-  drawTeam(G.teams[1]);
+  if (!solo) drawTeam(G.teams[1]);
 
   if (G.timeLeft <= 0) { endGame(); return; }
   G.raf = requestAnimationFrame(tick);
@@ -2029,7 +2096,9 @@ function resetSeries() {
   saveSeries(); updateSeriesUI();
 }
 
-function startGame() {
+function startGame(mode) {
+  solo = (mode === 'solo');
+  document.body.classList.toggle('solo-mode', solo);
   readNames();
   G.duration = settings.duration;
   G.timeLeft = settings.duration;
@@ -2037,7 +2106,8 @@ function startGame() {
   G.running = true; G.paused = false;
   $pauseOverlay.classList.remove('show');
   $pauseBtn.textContent = '⏸';
-  G.teams.forEach((T, i) => {
+  activeIdxs().forEach(t => {
+    const T = G.teams[t]; const i = t;
     T.name = settings.names[i];
     T.char = settings.chars[i];
     T.face = 1; T.cur = 0; T.level = START_LEVEL; T.energy = START_ENERGY; T.steps = 0; T.superfoods = 0; T.elevators = 0;
@@ -2068,7 +2138,8 @@ function startGame() {
   updateSeriesUI();
   showScreen('game');
   fitAll();
-  G.teams.forEach(T => {
+  activeIdxs().forEach(t => {
+    const T = G.teams[t];
     if (T.ch > 0) {
       T.camX = 0;
       T.camY = T.vy - 0.22 * (T.ch / Math.max(0.01, T.s));
@@ -2110,6 +2181,8 @@ function abortToStart() {
   $pauseOverlay.classList.remove('show');
   $pauseBtn.textContent = '⏸';
   bgmStop();
+  solo = false;                     // 연습을 끝내면 기본 2인 대결 세팅으로
+  document.body.classList.remove('solo-mode');
   showScreen('start');
   updateSeriesUI();
   syncSettingsUI();
@@ -2122,13 +2195,25 @@ function endGame() {
   $pauseOverlay.classList.remove('show');
   $pauseBtn.textContent = '⏸';
   bgmStop();   // 결과 화면과 동시에 BGM 완전 정지
-  const A = G.teams[0], B = G.teams[1];
-  const c = compareTeams(A, B);
-  if (c > 0) series.wins[0]++;
-  else if (c < 0) series.wins[1]++;
-  else series.draws++;
-  saveSeries();
-  updateSeriesUI();
+  if (solo) {
+    // 1인 모드: 승패·누적 스코어 대신 내 기록 + 최고 기록 갱신
+    const T = G.teams[0];
+    soloPrevBest = { level: soloBest.level, energy: soloBest.energy, steps: soloBest.steps };
+    const cur = { level: T.level, energy: T.energy, steps: T.steps };
+    soloNewRecord = soloCompare(cur, soloBest) > 0 && (cur.level > START_LEVEL || cur.energy > START_ENERGY || cur.steps > 0);
+    if (soloNewRecord) {
+      soloBest.level = cur.level; soloBest.energy = cur.energy; soloBest.steps = cur.steps;
+      saveSoloBest();
+    }
+  } else {
+    const A = G.teams[0], B = G.teams[1];
+    const c = compareTeams(A, B);
+    if (c > 0) series.wins[0]++;
+    else if (c < 0) series.wins[1]++;
+    else series.draws++;
+    saveSeries();
+    updateSeriesUI();
+  }
   sfx.fanfare();
   buildResult();
   showScreen('result');
@@ -2139,7 +2224,64 @@ function compareTeams(a, b) {
   if (a.level !== b.level) return a.level - b.level;
   return a.energy - b.energy;
 }
+function spawnConfetti() {
+  const cEl = $('#confetti');
+  cEl.innerHTML = '';
+  const colors = ['#ffd166', '#8fd06a', '#ff9ab0', '#fff4dc', '#f0973a', '#a9d8a0', '#ffb7cf'];
+  let html = '';
+  for (let i = 0; i < 44; i++) {
+    const left = rand(0, 100).toFixed(1);
+    const w = Math.round(rand(6, 11));
+    const h = Math.round(rand(10, 18));
+    const dur = rand(2.6, 4.6).toFixed(2);
+    const delay = rand(0, 1.8).toFixed(2);
+    const rot = Math.round(rand(360, 1080)) + 'deg';
+    const col = colors[i % colors.length];
+    html += `<i style="left:${left}%;width:${w}px;height:${h}px;background:${col};animation-duration:${dur}s;animation-delay:${delay}s;--rot:${rot}"></i>`;
+  }
+  cEl.innerHTML = html;
+}
+
+function buildSoloResult() {
+  const T = G.teams[0];
+  const best = soloBest;
+  $('#winnerTitle').textContent = `🎉 연습 완료! 내 기록: ⭐ Lv.${T.level} · 💚 ${T.energy}/10`;
+  const rec = $('#soloRecord');
+  rec.hidden = false;
+  rec.classList.remove('new'); void rec.offsetWidth;
+  if (soloNewRecord) {
+    rec.classList.add('new');
+    rec.innerHTML = `<span class="sr-new">🏆 최고 기록!</span>` +
+      `<span class="sr-best">최고 ⭐ Lv.${best.level} · 💚 ${best.energy}/10</span>` +
+      ((soloPrevBest.level > START_LEVEL || soloPrevBest.energy > 0) ? `<span class="sr-prev">지난 최고 ⭐ Lv.${soloPrevBest.level} · 💚 ${soloPrevBest.energy}/10</span>` : '');
+  } else {
+    rec.innerHTML = `<span class="sr-best">최고 기록: ⭐ Lv.${best.level} · 💚 ${best.energy}/10</span>` +
+      ((T.level === START_LEVEL && T.energy === 0) ? `<span class="sr-prev">다음엔 더 많이 올라가 봐요!</span>` : '');
+  }
+  $('#seriesFinal').innerHTML = '';
+  $('#resultCards').innerHTML = `
+    <div class="rcard team0 solo-card">
+      <img class="rchar" src="${CHARS[T.char].src}" alt="${CHARS[T.char].name}" draggable="false">
+      <div class="rname">🌱 ${escapeHTML(T.name)}</div>
+      <div class="rlevel"><span class="rl-ico">⭐</span>Lv.${T.level}<small>쑥쑥 레벨</small></div>
+      <div class="renergy">💚 건강 에너지 <b>${T.energy}</b><small>/${ENERGY_PER_LEVEL}</small>
+        <span class="rbar"><i style="width:${Math.round(clamp(T.energy / ENERGY_PER_LEVEL * 100, 0, 100))}%"></i></span>
+        <span class="rsteps">🪜 ${T.steps}칸</span></div>
+      <div class="rstats">
+        <span>🥦 슈퍼푸드 <b>${T.superfoods}</b>개</span>
+        <span>🛗 엘리베이터 <b>${T.elevators}</b>번</span>
+      </div>
+    </div>`;
+  $('#againBtn').textContent = '🔁 다시 연습';
+  $('#homeBtn').textContent = '👥 2인 대결로';
+  spawnConfetti();
+}
+
 function buildResult() {
+  if (solo) { buildSoloResult(); return; }
+  $('#soloRecord').hidden = true;
+  $('#againBtn').textContent = '🔄 또 하기';
+  $('#homeBtn').textContent = '🏠 처음으로';
   const A = G.teams[0], B = G.teams[1];
   const tie = compareTeams(A, B) === 0;
   const aWin = compareTeams(A, B) > 0;
@@ -2169,23 +2311,7 @@ function buildResult() {
       </div>
     </div>`;
   $('#resultCards').innerHTML = card(A, 0, aWin) + card(B, 1, !aWin);
-
-  // 컨페티
-  const cEl = $('#confetti');
-  cEl.innerHTML = '';
-  const colors = ['#ffd166', '#8fd06a', '#ff9ab0', '#fff4dc', '#f0973a', '#a9d8a0', '#ffb7cf'];
-  let html = '';
-  for (let i = 0; i < 44; i++) {
-    const left = rand(0, 100).toFixed(1);
-    const w = Math.round(rand(6, 11));
-    const h = Math.round(rand(10, 18));
-    const dur = rand(2.6, 4.6).toFixed(2);
-    const delay = rand(0, 1.8).toFixed(2);
-    const rot = Math.round(rand(360, 1080)) + 'deg';
-    const col = colors[i % colors.length];
-    html += `<i style="left:${left}%;width:${w}px;height:${h}px;background:${col};animation-duration:${dur}s;animation-delay:${delay}s;--rot:${rot}"></i>`;
-  }
-  cEl.innerHTML = html;
+  spawnConfetti();
 }
 
 /* ============================================================
@@ -2354,8 +2480,12 @@ function toggleFullscreen() {
     if (synthFiring) return;
     if (!lastEl) return;
     if (performance.now() - lastT > 600) { lastEl = null; return; }
-    if (btnOf(e.target) === lastEl) {
-      lastEl = null;
+    const sameBtn = btnOf(e.target) === lastEl;
+    // 같은 터치 뒤에 브라우저가 뒤늦게 보내는 click은 대상이 바뀌었어도(화면 전환으로 그 자리에 있던 다른 버튼·옵션 위에 떨어져도) 중복이므로 차단
+    const touchClick = e.pointerType === 'touch' || e.pointerType === 'pen'
+      || !!(e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents);
+    lastEl = null;
+    if (sameBtn || touchClick) {
       e.preventDefault();
       e.stopImmediatePropagation();
     }
@@ -2420,7 +2550,11 @@ function init() {
   // 시작
   $('#startBtn').addEventListener('click', () => {
     ac(); readNames(); applyNames();
-    startGame();
+    startGame('duel');
+  });
+  $('#soloBtn').addEventListener('click', () => {
+    ac(); readNames(); applyNames(); sfx.click();
+    startGame('solo');
   });
   $$('.sound-toggle').forEach(b => b.addEventListener('click', toggleSound));
   $('#lowBtn').addEventListener('click', () => setLowMode(!settings.low, { sound: true }));
@@ -2429,7 +2563,7 @@ function init() {
   $('#quitBtn').addEventListener('click', () => { sfx.click(); abortToStart(); });
   $('#resetScoreBtn').addEventListener('click', () => { resetSeries(); sfx.click(); });
   $('#endBtn').addEventListener('click', () => { if (G.running) endGame(); });
-  $('#againBtn').addEventListener('click', () => { ac(); sfx.click(); startGame(); });
+  $('#againBtn').addEventListener('click', () => { ac(); sfx.click(); startGame(solo ? 'solo' : 'duel'); });
   $('#homeBtn').addEventListener('click', () => { sfx.click(); abortToStart(); });
   $('#fsBtn').addEventListener('click', toggleFullscreen);
 
@@ -2475,6 +2609,7 @@ window.__ssukssuk = {
     running: G.running, paused: G.paused, timeLeft: +G.timeLeft.toFixed(2), duration: settings.duration, roundDuration: G.duration,
     inGame: document.documentElement.classList.contains('in-game'),
     low: !!settings.low, difficulty: settings.difficulty,
+    solo, soloNewRecord, soloBest: { ...soloBest },
     series: { wins: [...series.wins], draws: series.draws },
     muted,
     teams: G.teams.map(T => ({
@@ -2499,7 +2634,9 @@ window.__ssukssuk = {
   superfoods: () => SUPERFOODS.map(s => ({ e: s.e, name: s.name, toast: s.toast, short: s.short, art: s.art || null })),
   constants: () => ({ START_LEVEL, START_ENERGY, ENERGY_PER_LEVEL, ELEV_PENALTY, FALL_STEPS }),
   drawDish: (ctx, art, x, y, r) => drawDish(ctx, art, x, y, r),
-  start: () => startGame(),
+  start: () => startGame('duel'),
+  startSolo: () => startGame('solo'),
+  startDuel: () => startGame('duel'),
   end: () => endGame(),
   act: (t, a) => { const T = G.teams[t]; if (!T) return; if (a === 'turn') actTurn(T); else actClimb(T); },
   setTimeLeft: (sec) => { G.timeLeft = Math.max(0, sec); if (G.timeLeft <= 0 && G.running) endGame(); },
@@ -2507,6 +2644,12 @@ window.__ssukssuk = {
   togglePause,
   resetSeries,
   abortToStart,
+  setSoloBest: (level, energy, steps) => {
+    soloBest.level = Math.max(START_LEVEL, Math.floor(+level) || START_LEVEL);
+    soloBest.energy = clamp(Math.floor(+energy) || 0, 0, ENERGY_PER_LEVEL - 1);
+    soloBest.steps = Math.max(0, Math.floor(+steps) || 0);
+    saveSoloBest();
+  },
 };
 
 init();
