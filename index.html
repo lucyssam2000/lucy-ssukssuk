@@ -593,7 +593,7 @@ body.low-mode .ctrl .c-label{font-size:clamp(17px,min(2.2vw,3.5dvh),36px)}
   background:rgba(255,253,246,.96); border:clamp(2px,.32dvh,3px) solid #a9d8a0; border-radius:999px;
   padding:clamp(3px,.7dvh,8px) clamp(16px,2.6vw,36px); cursor:pointer; white-space:nowrap;
   box-shadow:0 3px 0 #b9d9ae, 0 5px 12px rgba(60,120,50,.14); touch-action:none;
-  margin-top:calc(clamp(1px,.4dvh,6px) * -1 - 2px);
+  margin-top:clamp(6px,1.05dvh,12px);
 }
 .solo-btn:active{transform:translateY(2px); box-shadow:0 1px 0 #b9d9ae}
 /* 1인: 상대 팀 패널을 숨기고 1팀 무대를 화면 가득 */
@@ -623,14 +623,51 @@ body.solo-mode .result-cards{grid-template-columns:1fr;width:min(560px,100%)}
 @media (max-height: 480px) and (orientation: landscape){
   .solo-btn{font-size:15px; padding:2px 16px}
 }
+/* ============================================================
+   저작권 3종 — 연보라 워터마크 · 첫 방문 「사용 약속」 · 하단 안내
+   ============================================================ */
+.watermark{position:fixed;inset:-20%;z-index:15;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:60px;transform:rotate(-24deg)}
+.watermark span{font-family:var(--font-title);font-weight:800;font-size:18px;letter-spacing:.09em;color:rgba(150,118,208,.045);white-space:nowrap;line-height:1}
+.promise-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(40,35,60,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s ease}
+.promise-modal[hidden]{display:none}
+.promise-modal.show{opacity:1}
+.promise-card{width:min(100%,360px);padding:16px 16px 14px;border-radius:28px;text-align:center;background:linear-gradient(180deg,#fffdf9 0%,#f3f0ff 100%);border:3.5px solid #b9a6ee;box-shadow:0 10px 0 rgba(110,90,180,.28),0 22px 46px rgba(40,30,70,.45);display:flex;flex-direction:column;align-items:center;gap:8px;transform:translateY(14px) scale(.94);transition:transform .32s cubic-bezier(.25,1.4,.45,1)}
+.promise-modal.show .promise-card{transform:translateY(0) scale(1)}
+.promise-heart{font-size:40px;line-height:1}
+.promise-title{font-family:var(--font-title);font-weight:400;font-size:27px;line-height:1.1;color:#4a3d8a;margin:0}
+.promise-pill{display:flex;align-items:center;justify-content:center;width:100%;font-family:var(--font-title);font-size:15px;line-height:1.32;padding:8px 8px;border-radius:18px;white-space:nowrap;letter-spacing:-.02em}
+.promise-pill.free{background:#e4f7ea;color:#1f7a4c;border:1.6px solid #a9dfc0}
+.promise-pill.ban{background:#ffe4e8;color:#b3264a;border:1.6px solid #f6b3bc}
+.promise-btn{width:100%;margin-top:2px;font-family:var(--font-title);font-size:19px;line-height:1.1;padding:13px 10px 12px;border-radius:999px;color:#fffaf7;background:linear-gradient(180deg,#8f7ae8 0%,#6a55c8 100%);border:2px solid #5341a6;box-shadow:0 4px 0 #44348c;white-space:nowrap;cursor:pointer;touch-action:none}
+.promise-btn:active{transform:translateY(2px);box-shadow:0 0 0 rgba(0,0,0,0)}
+.promise-note{font-family:var(--font-title);font-weight:400;font-size:12px;color:#7a6aa8;line-height:1.25;white-space:nowrap}
+.promise-copy{font-family:var(--font-title);font-weight:400;font-size:10px;color:#a79cc4;line-height:1.2;white-space:nowrap}
+.copy-line{text-align:center;pointer-events:none;font-family:var(--font-title);font-size:clamp(8px,min(.78vw,1.28dvh),11px);letter-spacing:-.01em;line-height:1.32;color:rgba(72,60,96,.84);text-shadow:0 1px 0 rgba(255,252,240,.9);display:flex;flex-direction:column;align-items:center;gap:1px}
+.copy-line span{white-space:nowrap}
+.start-copy{position:fixed;left:50%;bottom:calc(clamp(4px,.7dvh,10px) + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;padding:clamp(2px,.35dvh,4px) clamp(8px,1.4vw,16px);background:rgba(255,250,238,.66);border-radius:14px}
+.res-copy{position:static;transform:none;margin-top:clamp(4px,.8dvh,10px)}
+
 </style>
 </head>
 <body data-screen="start">
 <div id="bg" aria-hidden="true"></div>
 
+<div id="watermark" class="watermark" aria-hidden="true"></div>
+<div id="promiseModal" class="promise-modal" role="dialog" aria-modal="true" aria-labelledby="promiseTitle" hidden>
+  <div class="promise-card">
+    <div class="promise-heart" aria-hidden="true">🌱</div>
+    <h2 class="promise-title" id="promiseTitle">사용 약속</h2>
+    <div class="promise-pill free">학교 · 유치원 · 가정에서는<br>마음껏 무료로 놀 수 있어요</div>
+    <div class="promise-pill ban">유료 강의 · 학원 사용과<br>재배포는 하지 않기로 약속해요</div>
+    <button id="promiseOk" class="promise-btn" type="button">약속하고 들어가기</button>
+    <div class="promise-note">유료 강의·기관 사용은 인스타 DM 문의</div>
+    <div class="promise-copy">© <span class="js-year">2027</span> 루시쌤 (@lucy_ssam_2000)</div>
+  </div>
+</div>
+
 <!-- ================= 시작 화면 ================= -->
 <section id="startScreen" class="screen show">
-  <button id="sndStart" class="sound-pill sound-toggle" type="button" aria-pressed="true"><span class="snd-ico">🔊</span> 소리</button>
+  <button id="sndStart" class="sound-pill sound-toggle" type="button" aria-pressed="false"><span class="snd-ico">🔇</span> 소리</button>
   <div class="start-stage">
     <div class="title-wrap">
       <span class="series-chip">🏫 교실 대결 게임 · 쑥쑥 레벨업</span>
@@ -662,6 +699,20 @@ body.solo-mode .result-cards{grid-template-columns:1fr;width:min(560px,100%)}
             </div>
           </div>
         </div>
+        <div id="startScoreBoard" class="scoreboard" aria-live="polite">
+          <span class="sc-label">🏆 누적 스코어</span>
+          <span class="sc-side t0"><span class="sc-name sc-name0">새싹팀</span><b class="sc-num sb0">0</b></span>
+          <span class="sc-colon">:</span>
+          <span class="sc-side t1"><b class="sc-num sb1">0</b><span class="sc-name sc-name1">햇살팀</span></span>
+          <button id="resetScoreBtn" class="sc-reset" type="button" aria-label="누적 스코어 지우기">🗑 지우기</button>
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">👥 인원</span>
+          <div class="seg" data-group="mode" role="group" aria-label="놀이 인원 선택">
+            <button type="button" data-val="solo" class="on">👤 1인 플레이 모드</button>
+            <button type="button" data-val="duel">👥 2인 플레이 모드</button>
+          </div>
+        </div>
         <div class="opt-row">
           <span class="opt-label">🎮 난이도</span>
           <div class="seg dif" data-group="difficulty" role="group" aria-label="난이도 선택">
@@ -673,7 +724,7 @@ body.solo-mode .result-cards{grid-template-columns:1fr;width:min(560px,100%)}
         <div class="opt-row">
           <span class="opt-label">⏱ 시간</span>
           <div class="seg" data-group="duration" role="group" aria-label="시간 선택">
-            <button type="button" data-val="30" class="on">30초</button>
+            <button type="button" data-val="20" class="on">20초</button>
             <button type="button" data-val="60">1분</button>
             <button type="button" data-val="120">2분</button>
           </div>
@@ -685,18 +736,17 @@ body.solo-mode .result-cards{grid-template-columns:1fr;width:min(560px,100%)}
             <button type="button" data-val="low">⬇️ 낮추기 (1학년)</button>
           </div>
         </div>
-        <div id="startScoreBoard" class="scoreboard" aria-live="polite">
-          <span class="sc-label">🏆 누적 스코어</span>
-          <span class="sc-side t0"><span class="sc-name sc-name0">새싹팀</span><b class="sc-num sb0">0</b></span>
-          <span class="sc-colon">:</span>
-          <span class="sc-side t1"><b class="sc-num sb1">0</b><span class="sc-name sc-name1">햇살팀</span></span>
-          <button id="resetScoreBtn" class="sc-reset" type="button" aria-label="누적 스코어 지우기">🗑 지우기</button>
-        </div>
       </div>
     </div>
     <button id="startBtn" class="start-btn" type="button">🌱 씩씩하게 출발!</button>
-    <button id="soloBtn" class="solo-btn" type="button" aria-label="1인 모드 플레이">👤 1인 모드 플레이</button>
   </div>
+  </div>
+
+  <div class="copy-line start-copy">
+    <span>© <span class="js-year">2027</span> 루시쌤 (@lucy_ssam_2000) · 학교·유치원·가정에서 무료로 마음껏 놀아요</span>
+    <span>유료 강의·기관 사용은 인스타 DM 문의</span>
+  </div>
+
 </section>
 
 <!-- ================= 인게임 화면 ================= -->
@@ -707,7 +757,7 @@ body.solo-mode .result-cards{grid-template-columns:1fr;width:min(560px,100%)}
     </div>
     <div class="hud-center">
       <div class="hud-main">
-        <div id="timer" class="timer">0:30</div>
+        <div id="timer" class="timer">0:20</div>
         <div id="seriesBadge" class="series-chip" title="누적 스코어 (몇 대 몇)" aria-label="누적 스코어"><span>🏆</span> <b class="sb0">0</b> : <b class="sb1">0</b></div>
       </div>
       <div class="bar"><div id="barFill" class="bar-fill"></div></div>
@@ -794,6 +844,10 @@ body.solo-mode .result-cards{grid-template-columns:1fr;width:min(560px,100%)}
       <button id="againBtn" class="start-btn" type="button">🔄 또 하기</button>
       <button id="homeBtn" class="btn ghost" type="button">🏠 처음으로</button>
     </div>
+    <div class="copy-line res-copy">
+      <span>© <span class="js-year">2027</span> 루시쌤 (@lucy_ssam_2000) · 학교·유치원·가정에서 무료로 마음껏 놀아요</span>
+      <span>유료 강의·기관 사용은 인스타 DM 문의</span>
+    </div>
   </div>
 </section>
 
@@ -855,9 +909,9 @@ const STORE_SET = 'ssukssuk-settings-v1';
 const STORE_SERIES = 'ssukssuk-series-v1';
 const STORE_MUTE = 'ssukssuk-muted-v1';
 
-const settings = { duration: 30, difficulty: 'easy', low: false, names: [...DEFAULT_NAMES], chars: ['girl', 'boy'] };
+const settings = { duration: 20, difficulty: 'easy', mode: 'solo', low: false, names: [...DEFAULT_NAMES], chars: ['girl', 'boy'] };
 const series = { wins: [0, 0], draws: 0 };
-let muted = false;
+let muted = true; /* 소리는 항상 OFF에서 시작 (2027-01-02 규칙) */
 
 /* 👤 1인 모드 플레이 (기본은 2인 대결) + localStorage 최고 기록 (⭐ 쑥쑥 레벨 · 💚 건강 에너지) */
 let solo = false;
@@ -884,7 +938,7 @@ function saveSoloBest() {
 }
 
 const G = {
-  running: false, paused: false, timeLeft: 30, duration: 30,
+  running: false, paused: false, timeLeft: 20, duration: 20,
   lastTs: 0, raf: 0, lastSec: -1, clock: 0, teams: [],
 };
 
@@ -2273,7 +2327,7 @@ function buildSoloResult() {
       </div>
     </div>`;
   $('#againBtn').textContent = '🔁 다시 연습';
-  $('#homeBtn').textContent = '👥 2인 대결로';
+  $('#homeBtn').textContent = '👥 2인 플레이로';
   spawnConfetti();
 }
 
@@ -2327,8 +2381,9 @@ function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE_SET) || 'null');
     if (s) {
-      if ([30, 60, 120].includes(+s.duration)) settings.duration = +s.duration;
+      if ([20, 60, 120].includes(+s.duration)) settings.duration = +s.duration;
       if (DIFF[s.difficulty]) settings.difficulty = s.difficulty;
+      if (s.mode === 'solo' || s.mode === 'duel') settings.mode = s.mode;
       settings.low = !!s.low;
       if (Array.isArray(s.names) && s.names.length === 2) {
         settings.names = [0, 1].map(i => (typeof s.names[i] === 'string' && s.names[i].trim()) ? s.names[i].trim().slice(0, 12) : DEFAULT_NAMES[i]);
@@ -2342,7 +2397,7 @@ function loadState() {
       series.wins = [Math.max(0, +se.wins[0] || 0), Math.max(0, +se.wins[1] || 0)];
       series.draws = Math.max(0, +se.draws || 0);
     }
-    muted = localStorage.getItem(STORE_MUTE) === '1';
+    muted = true;   /* 이전 저장값과 상관없이 항상 소리 OFF로 시작 */
   } catch (e) {}
 }
 function syncSettingsUI() {
@@ -2353,6 +2408,7 @@ function syncSettingsUI() {
       let on = false;
       if (g === 'duration') on = +v === settings.duration;
       else if (g === 'difficulty') on = v === settings.difficulty;
+      else if (g === 'mode') on = v === settings.mode;
       else if (g === 'height') on = (v === 'low') === !!settings.low;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -2495,7 +2551,43 @@ function toggleFullscreen() {
 /* ============================================================
    초기화 & 이벤트 연결
    ============================================================ */
+/* ============================================================
+   저작권 3종 — 연보라 워터마크 · 첫 방문 「사용 약속」 · 연도
+   ============================================================ */
+const WATERMARK = '@lucy_ssam_2000';
+const STORE_PROMISE = 'ssukssuk-promise-v1';
+function buildCopyright() {
+  const wm = $('#watermark');
+  if (wm && !wm.childElementCount) {
+    const row = Array(4).fill(WATERMARK).join('      ');
+    let html = '';
+    for (let i = 0; i < 9; i++) html += '<span>' + row + '</span>';
+    wm.innerHTML = html;
+  }
+  $$('.js-year').forEach(el => { el.textContent = '2027'; });
+  const pm = $('#promiseModal');
+  if (!pm) return;
+  let stored = null;
+  try { stored = localStorage.getItem(STORE_PROMISE); } catch (e) {}
+  if (stored === '1') { pm.hidden = true; return; }
+  pm.hidden = false;
+  requestAnimationFrame(() => pm.classList.add('show'));
+  const btn = $('#promiseOk');
+  let closed = false;
+  const close = () => {
+    if (pm.hidden || closed) return;
+    closed = true;
+    try { localStorage.setItem(STORE_PROMISE, '1'); } catch (e) {}
+    pm.classList.remove('show');
+    setTimeout(() => { pm.hidden = true; }, 280);
+    sfx.click();
+  };
+  btn.addEventListener('click', close);
+  pm.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') close(); });
+}
+
 function init() {
+  buildCopyright();
   screens.start = $('#startScreen');
   screens.game = $('#gameScreen');
   screens.result = $('#resultScreen');
@@ -2523,10 +2615,13 @@ function init() {
       if (!btn || !seg.contains(btn)) return;
       const group = seg.dataset.group;
       if (group === 'duration') {
-        settings.duration = +btn.dataset.val || 30;
+        settings.duration = +btn.dataset.val || 20;
         saveSettings(); syncSettingsUI(); sfx.click();
       } else if (group === 'difficulty') {
         settings.difficulty = DIFF[btn.dataset.val] ? btn.dataset.val : 'easy';
+        saveSettings(); syncSettingsUI(); sfx.click();
+      } else if (group === 'mode') {
+        settings.mode = btn.dataset.val === 'solo' ? 'solo' : 'duel';
         saveSettings(); syncSettingsUI(); sfx.click();
       } else if (group === 'height') {
         setLowMode(btn.dataset.val === 'low', { sound: true });
@@ -2550,11 +2645,7 @@ function init() {
   // 시작
   $('#startBtn').addEventListener('click', () => {
     ac(); readNames(); applyNames();
-    startGame('duel');
-  });
-  $('#soloBtn').addEventListener('click', () => {
-    ac(); readNames(); applyNames(); sfx.click();
-    startGame('solo');
+    startGame(settings.mode === 'solo' ? 'solo' : 'duel');
   });
   $$('.sound-toggle').forEach(b => b.addEventListener('click', toggleSound));
   $('#lowBtn').addEventListener('click', () => setLowMode(!settings.low, { sound: true }));
@@ -2564,7 +2655,7 @@ function init() {
   $('#resetScoreBtn').addEventListener('click', () => { resetSeries(); sfx.click(); });
   $('#endBtn').addEventListener('click', () => { if (G.running) endGame(); });
   $('#againBtn').addEventListener('click', () => { ac(); sfx.click(); startGame(solo ? 'solo' : 'duel'); });
-  $('#homeBtn').addEventListener('click', () => { sfx.click(); abortToStart(); });
+  $('#homeBtn').addEventListener('click', () => { sfx.click(); if (solo) { settings.mode = 'duel'; saveSettings(); } abortToStart(); });
   $('#fsBtn').addEventListener('click', toggleFullscreen);
 
   // 조작 버튼: pointerdown 즉시 반응 + 양팀 동시 멀티터치
@@ -2586,8 +2677,13 @@ function init() {
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && G.running && !G.paused) togglePause(true);
+    if (document.hidden) {
+      if (G.running && !G.paused) togglePause(true);
+      bgmPause();
+    }
   });
+  window.addEventListener('pagehide', () => { try { bgm.pause(); } catch (e) {} });
+  window.addEventListener('beforeunload', () => { try { bgm.pause(); } catch (e) {} });
   window.addEventListener('resize', () => { if (document.body.dataset.screen === 'game') fitAll(); });
   window.addEventListener('orientationchange', () => setTimeout(() => { if (document.body.dataset.screen === 'game') fitAll(); }, 200));
 
@@ -2604,11 +2700,12 @@ function init() {
    테스트/검증용 훅
    ============================================================ */
 window.__ssukssuk = {
+  closePromise: () => { const b = $('#promiseOk'); const pm = $('#promiseModal'); if (b && pm && !pm.hidden) b.click(); },
   state: () => ({
     screen: document.body.dataset.screen,
     running: G.running, paused: G.paused, timeLeft: +G.timeLeft.toFixed(2), duration: settings.duration, roundDuration: G.duration,
     inGame: document.documentElement.classList.contains('in-game'),
-    low: !!settings.low, difficulty: settings.difficulty,
+    low: !!settings.low, difficulty: settings.difficulty, diff: DIFF[settings.difficulty] || DIFF.easy,
     solo, soloNewRecord, soloBest: { ...soloBest },
     series: { wins: [...series.wins], draws: series.draws },
     muted,
